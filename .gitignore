@@ -1,0 +1,12 @@
+# Secrets
+.env
+*.key
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# Large or binary data
+data/raw/*.db
+*.pkl
