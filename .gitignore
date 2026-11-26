@@ -10,3 +10,7 @@ __pycache__/
 # Large or binary data
 data/raw/*.db
 *.pkl
+
+# Rebuildable outputs
+data/processed/*
+!data/processed/.gitkeep
