@@ -2,29 +2,43 @@
 
 As of 2026-11-30.
 
-The pipeline fetches free market data for ten steel producers and their inputs, stores it append-only in the GitHub repo, and refreshes it on weekdays.
+The pipeline fetches free market data for ten steel producers and their inputs, stores it append-only in the GitHub repo, and refreshes it on weekdays through a pull request. No prediction model has been written yet.
+
+## Status (2026-11-30)
+
+- **Data pipeline:** working. Prices, futures and ENTSO-E power refresh daily. Macro series (FRED) refresh once the User-Agent fix below is in place.
+- **Gate:** `main` is protected by a ruleset (pull request required, `check_data` must pass, force pushes and deletions blocked). The repo is public, so GitHub enforces it.
+- **Scheduled refresh:** runs `scripts/refresh_daily.sh` on weekdays at 23:37 Madrid time. The script opens a PR and merges it only if `check_data` passes.
+- **Modelling:** not started. `models/` and `notebooks/` have no model code. The target and the price field are not yet decided (see "Before modelling").
 
 ## Repo and location
 
-- GitHub: `dmytrolyppa-cpu/steel-share-price`
+- GitHub: `dmytrolyppa-cpu/steel-share-price` (public)
 - Local folder: `/home/dmytro/steel-share-price`
 - Python environment: `.venv`, activated with `source .venv/bin/activate`. Dependencies are in `requirements.txt`: pandas, numpy, pyyaml.
-- Secrets go in `.env` in the repo root (git-ignored, loaded by `common.py`): `ENTSOE_TOKEN`, needed only for the two EU power series; `ALPHAVANTAGE_API_KEY`, needed only for the cross-check. Shell environment variables take priority over the file.
+- Secrets go in `.env` in the repo root (git-ignored, loaded by `common.py`):
+  - `ENTSOE_TOKEN`: the two EU power series (set on the laptop)
+  - `ALPHAVANTAGE_API_KEY`: the cross-check (set on the laptop)
+  - The FRED series do not need a key. They use FRED's public CSV endpoint.
+- Shell environment variables take priority over the file.
+- `gh` (GitHub CLI) is installed and logged in on the laptop with the `repo` and `workflow` scopes. The refresh script needs it.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `scripts/fetch/common.py` | Shared helpers: append-only writes with `retrieved_at`, retries with backoff for HTTP 429, 5xx and network errors, the 30% failure threshold, and the manifest writer |
+| `scripts/refresh_daily.sh` | Daily refresh: creates a `refresh/<date>` branch, fetches, validates, builds, runs the cross-check (report only), opens a PR, and merges only if `check_data` passes |
+| `.github/workflows/validate.yml` | GitHub check `check_data`: runs `check_data.py` on every PR to `main` |
+| `scripts/fetch/common.py` | Shared helpers: append-only writes with `retrieved_at`, retries with backoff for HTTP 429, 5xx and network errors, the 30% failure threshold, the manifest writer, and the `.env` loader. Sends no custom User-Agent to FRED |
 | `scripts/fetch/fetch_prices.py` | Yahoo Finance daily OHLC, adj_close and volume for 10 producers. Exit 2 if some fail, 3 if more than 30% fail |
 | `scripts/fetch/fetch_inputs.py` | FRED, Yahoo futures and ENTSO-E day-ahead power series. Same exit codes |
 | `scripts/fetch/fetch_products.py` | Placeholder. No free product source is configured |
-| `scripts/fetch/fetch_crosscheck_alphavantage.py` | Alpha Vantage last 100 trading days, unadjusted closes, for 4 verified tickers. Report-only in the pipeline |
-| `scripts/validate/check_data.py` | Checks duplicates, bad values, price consistency, stale series and gaps, and the cross-check file. Exits 1 on errors |
+| `scripts/fetch/fetch_crosscheck_alphavantage.py` | Alpha Vantage last 100 trading days, unadjusted closes, for 4 verified tickers. Report only in the pipeline |
+| `scripts/validate/check_data.py` | Checks duplicates, bad values, price consistency, stale series, gaps and the cross-check file. Exits 1 on errors |
 | `scripts/validate/compare_sources.py` | Compares Yahoo and Alpha Vantage closes and writes `data/processed/crosscheck_report.csv`. Report only |
 | `data/raw/prices/crosscheck_alphavantage_daily.csv` | Append-only cross-check closes. No adj_close |
 | `scripts/features/build_features.py` | Builds `data/processed/features.csv` from the latest version of each row |
-| `configs/features.yaml` | Universe, lookbacks, fill limit and publication lag |
+| `configs/features.yaml` | Universe, lookbacks, fill limit and publication lag (currently 45 days for all monthly series) |
 | `configs/validation.yaml` | Exceptions to the close-within-high/low rule, one entry per known bad raw row, with a reason. Currently 2 entries |
 | `data/raw/` | Append-only source data: prices, inputs, products, factors |
 | `data/MANIFEST.md` | Generated. Sources, row counts, date ranges and checksums |
@@ -38,7 +52,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 - Raw files are never filled or edited by hand. Gaps stay as they are.
 - Gap handling is in `build_features.py`, as set out in the README:
   1. Prices and daily inputs: forward-fill up to 5 days, with a flag column.
-  2. Monthly inputs: shifted by a 45-day publication lag, then forward-filled.
+  2. Monthly inputs: shifted by the publication lag, then forward-filled.
   3. Target (next-period return): never filled. Rows where it is missing are dropped.
   4. Before the first observation: the row is dropped.
 
@@ -62,16 +76,58 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 
 Coking coal and scrap are not configured yet.
 
+## Publication lags (monthly FRED series)
+
+Measured as the first-of-month observation date to the release date, from one observed release each:
+
+| Series | Observation | Released | Observed lag | Configured lag |
+| --- | --- | --- | --- | --- |
+| WPU1017 | 2026-10-01 | 2026-11-13 | 43 days | 45 days |
+| PNGASEUUSDM, PNGASJPUSDM, PIORECRUSDM | 2026-09-01 | 2026-10-22 | 51 days | 45 days |
+
+At 45 days, the three September-release series are treated as available six days before publication. This is look-ahead bias for any model trained on them. The decision for now is to keep 45 days and monitor. Before modelling, check earlier months on ALFRED to see whether the 51-day gap repeats, and if so set a per-series lag in `configs/features.yaml` (for example 55 days for those three).
+
 ## Scheduled task
 
 - Name: Steel data daily refresh
 - ID: `trig_015en94LKwSetdY8osD1PpHg`
 - Schedule: Monday to Friday at 23:37, Europe/Madrid
 - Runs on this computer. The Claude desktop app must be open and the computer awake.
-- Approval mode: automatic. It commits and pushes changed raw data to `main` without asking.
-- Steps: fetch prices, fetch inputs, fetch products, validate, build features, then commit and push. It doesn't commit or push when validation fails.
-- The steps live in the task instructions, not in a file in the repo.
-- Not yet in the task: the Alpha Vantage cross-check and `compare_sources.py`. Add them after `build_features`, before the commit, once `ALPHAVANTAGE_API_KEY` is set on this computer. Their failure must not stop the commit.
+- Steps: runs `bash scripts/refresh_daily.sh` in the repo, then reports the result: rows appended, failures, warnings, cross-check mismatches, and whether the PR merged.
+- The task instructions say what to do after a stop: report the STOP line and the FAIL or ERROR lines. Never force a push, never edit raw files.
+
+## Git and branch protection
+
+- Work on `main` happens through pull requests. Direct pushes are rejected by the ruleset.
+- The PR check is `check_data`, from `.github/workflows/validate.yml`.
+- Force pushes and branch deletions are blocked on `main`.
+- Refresh branches are named `refresh/<date>` and are deleted after merge.
+- The token used for git pushes needs the `workflow` scope to change `.github/workflows/`.
+
+## Change log
+
+| Date | Change |
+| --- | --- |
+| 2026-11-30 | Yahoo fetch hardened: retries with backoff, exit 3 on more than 30% failures |
+| 2026-11-30 | Alpha Vantage cross-check added as a separate raw file, no adj_close, report only |
+| 2026-11-30 | Comparison report `compare_sources.py` added. First run: 396 overlapping closes, 0 mismatches at 0.5% |
+| 2026-11-30 | Validation exception list added for 2 known bad rows (`configs/validation.yaml`) |
+| 2026-11-30 | `.env` loader added in `common.py` (keys no longer read from the shell only) |
+| 2026-11-30 | FRED fetch changed to the public CSV endpoint. Custom User-Agent removed for FRED, because FRED stalled on it |
+| 2026-11-30 | Branch protection ruleset on `main`: PR required, `check_data` required, force pushes blocked. Repo made public so the rules are enforced |
+| 2026-11-30 | `scripts/refresh_daily.sh` and `validate.yml` added. Scheduled task now runs the script and opens a PR |
+| 2026-11-30 | Observed publication lags recorded. Global lag kept at 45 days |
+
+## Before modelling
+
+Decide these first. Each one changes the model:
+
+1. **Target.** The next-period return, for example the next 5 trading days, for each producer. Choose the horizon and whether it is raw or relative to the sector.
+2. **Price field.** `price_field` is `adj_close` (`configs/features.yaml`). Confirm this is what you want for the target, because the cross-check uses unadjusted closes.
+3. **Publication lags.** Resolve the 51-day question above, or accept the 45-day global value knowingly.
+4. **Split.** Use a time-ordered split with walk-forward evaluation. Do not shuffle rows, and do not let a model see values from after its feature date.
+5. **Baseline.** Compare any model against a naive baseline, such as the previous return or zero return, before judging it.
+6. **Coverage.** Check `data/MANIFEST.md` for the date range of each series. The monthly series start later than the prices, and the first rows are dropped.
 
 ## Known gaps and risks
 
@@ -80,10 +136,10 @@ Coking coal and scrap are not configured yet.
 - Japan and Korea power prices (JEPX, KPX) have no free API. The Japan LNG import price stands in for both.
 - Yahoo Finance has no official API and is unofficial. It can rate-limit or change. Failed series are logged, the rest still run, transient errors are retried, and a run with more than 30% failures exits with code 3.
 - The Alpha Vantage cross-check covers only NUE, STLD, CLF and MT, and only the last 100 trading days. The free tier allows 25 requests a day and 5 a minute. Add other tickers after verifying their symbols.
-- The model still uses adj_close from Yahoo (`price_field` in `configs/features.yaml`). The cross-check does not change this.
-- The 45-day monthly publication lag is a conservative guess. Check the actual release timing per series.
+- The model will use adj_close from Yahoo (`price_field` in `configs/features.yaml`). The cross-check does not change this.
+- The 45-day monthly publication lag is not right for the energy and iron-ore series, as above.
+- FRED's CSV endpoint stalled on custom User-Agent strings during testing. The fix sends no User-Agent to FRED. If FRED starts stalling again, check this first.
 - `fetch_entsoe` in `fetch_inputs.py` imports `datetime` locally as `_dt`. It works, but it can be simplified.
-- The automatic approval mode means a bad run can push to `main` without review.
 
 ## How to change things
 
@@ -91,10 +147,11 @@ Coking coal and scrap are not configured yet.
 | --- | --- |
 | Add or remove a producer | `EQUITIES` in `fetch_prices.py`, and `universe` in `configs/features.yaml` |
 | Add or change an input series | `SERIES` in `fetch_inputs.py`. Also add it to `monthly_series` or `daily_series` in `configs/features.yaml` |
-| Change fill or publication-lag rules | `configs/features.yaml`, plus the README's missing-value section in the same commit |
+| Change fill or publication-lag rules | `configs/features.yaml`, plus the README's missing-value section in the same PR |
 | Add a product source | A fetch function in `fetch_products.py` that returns `(date, series, value)` rows, then `append_rows` from `common.py` |
 | Add a cross-check ticker | `AV_SYMBOLS` in `fetch_crosscheck_alphavantage.py`, after verifying the symbol |
 | Accept a known bad price row | `configs/validation.yaml`: ticker, date, exact close and a reason. Never edit the raw file |
 | Change the cross-check tolerance | `--tolerance` in `compare_sources.py` (default 0.5%) |
 | Change the start date | The `--start` option of the fetch scripts |
-| Change the schedule or steps | The scheduled task. Optionally, first add `scripts/refresh_daily.sh` to the repo |
+| Change the schedule or refresh steps | The scheduled task, and `scripts/refresh_daily.sh` in a PR |
+| Change the branch gate | The ruleset "Protect main" in GitHub settings, and `.github/workflows/validate.yml` in a PR |

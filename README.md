@@ -2,6 +2,8 @@
 
 Predicts share prices of steel producers.
 
+Status (2026-11-30): the data pipeline runs daily through a pull request. No prediction model exists yet. See `HANDOFF.md` for status, the change log and the checklist to complete before modelling.
+
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
   - `prices/shares_daily.csv`: 10 producers, daily OHLC, adj_close, volume
@@ -18,27 +20,40 @@ Predicts share prices of steel producers.
 - `scripts/validate/check_data.py`: sanity checks after every update
 - `scripts/validate/compare_sources.py`: compares Yahoo and Alpha Vantage closes, writes `data/processed/crosscheck_report.csv`
 - `scripts/features/build_features.py`: raw to processed
-- `models/`: training and prediction code
+- `scripts/refresh_daily.sh`: the daily refresh, run by the scheduled task
+- `.github/workflows/validate.yml`: the `check_data` check on pull requests to `main`
+- `models/`: training and prediction code (not started)
 - `notebooks/`: exploration only
 
 ## Setup
 ```bash
 pip install -r requirements.txt
-export ENTSOE_TOKEN=...   # optional, for EU power (free token from the ENTSO-E platform)
-export ALPHAVANTAGE_API_KEY=...   # for the cross-check (free key from alphavantage.co)
 ```
-Put the keys in a `.env` file in the repo root, one `KEY=value` per line. The file is git-ignored, and `common.py` loads it when the fetch scripts start. A variable already set in the environment takes priority over the file. Never commit `.env` or paste its contents into chat.
+Put the keys in a `.env` file in the repo root, one `KEY=value` per line:
+```
+ENTSOE_TOKEN=...            # EU power series (free token from the ENTSO-E platform)
+ALPHAVANTAGE_API_KEY=...    # cross-check (free key from alphavantage.co)
+```
+The file is git-ignored, and `common.py` loads it when the fetch scripts start. A variable already set in the environment takes priority over the file. The FRED series need no key. Never commit `.env` or paste its contents into chat.
+
+The GitHub CLI (`gh`) must be installed and logged in with the `repo` and `workflow` scopes. The refresh script uses it to open and merge pull requests.
 
 ## Refresh
+Daily, run the script (the scheduled task does this on weekdays):
+```bash
+bash scripts/refresh_daily.sh
+```
+It must start on a clean working tree. It creates a `refresh/<date>` branch, runs the steps below, opens a pull request, and merges it only when GitHub reports the `check_data` check as passing. If no raw data changed, it deletes the branch and exits.
+
+The steps, run by hand if needed:
 ```bash
 python3 scripts/fetch/fetch_prices.py
 python3 scripts/fetch/fetch_inputs.py
 python3 scripts/fetch/fetch_products.py    # currently a no-op
 python3 scripts/validate/check_data.py
 python3 scripts/features/build_features.py
-python3 scripts/fetch/fetch_crosscheck_alphavantage.py   # report only: a failure does not block the commit
+python3 scripts/fetch/fetch_crosscheck_alphavantage.py   # report only: a failure does not block the refresh
 python3 scripts/validate/compare_sources.py              # report only: prints mismatches
-git add data/raw data/MANIFEST.md && git commit -m "Refresh data YYYY-MM-DD"
 ```
 
 Exit codes for the fetch scripts:
@@ -48,13 +63,18 @@ Exit codes for the fetch scripts:
 
 Transient errors (HTTP 429, 5xx, network) are retried up to 3 times, after waits of 2, 4 and 8 seconds. Other HTTP errors fail at once.
 
+## Git workflow
+- `main` is protected by a ruleset: a pull request is required, `check_data` must pass, and force pushes and branch deletions are blocked. The repo is public, so GitHub enforces these rules.
+- Direct pushes to `main` are rejected. Make every change on a branch and open a pull request.
+- Refresh branches are named `refresh/<date>`. The script deletes them after merge.
+
 ## Data conventions
 - Dates are ISO 8601 (`YYYY-MM-DD`). For shares this is the trading date.
 - `close` is unadjusted. `adj_close` is adjusted for splits and dividends as of `retrieved_at`.
 - Raw files are append-only. A row is added when a key is new or its values change. When a dividend or split restates adj_close, the changed rows are appended with a newer `retrieved_at`. Readers take the latest version per key.
 - An empty field means missing. Raw files keep gaps as they are.
-- Monthly series (World Bank via FRED) are dated the 1st of the month and published with a lag. The lag is applied in `build_features.py` (`monthly_publication_lag_days` in `configs/features.yaml`).
-- The cross-check file holds unadjusted closes for the last 100 trading days only. It has no adj_close, because Alpha Vantage's adjusted daily series is premium-only. The model still uses adj_close from Yahoo (`price_field` in `configs/features.yaml`).
+- Monthly series (World Bank via FRED) are dated the 1st of the month and published with a lag. The lag is applied in `build_features.py` (`monthly_publication_lag_days` in `configs/features.yaml`, currently 45 days for all). Observed lags: WPU1017 43 days; PNGASEUUSDM, PNGASJPUSDM and PIORECRUSDM 51 days. The 51-day series are treated as available too early at 45 days, pending a per-series decision.
+- The cross-check file holds unadjusted closes for the last 100 trading days only. It has no adj_close, because Alpha Vantage's adjusted daily series is premium-only. The model will use adj_close from Yahoo (`price_field` in `configs/features.yaml`).
 - `compare_sources.py` treats a close as a mismatch when the two sources differ by more than 0.5% (`--tolerance` changes this). Mismatches are listed in `data/processed/crosscheck_report.csv`, which is git-ignored.
 - **Known bad rows.** Raw files are never edited, so a row that is wrong at the source is listed in `configs/validation.yaml` instead. An exception matches only the exact ticker, date and close value, and it covers only the close-outside-high/low rule. Every accepted row is printed as a WARN on each run. An exception that matches no row is also reported, so remove it once the source is fixed. Two exceptions are listed now: 005490.KS on 2024-10-14 and 004020.KS on 2024-01-15.
 
@@ -68,10 +88,12 @@ Gaps are handled in the feature script, never in the raw files.
 5. **Target.** Next-period return is never filled. Drop rows where it is missing before training.
 6. **Before the first observation.** Drop the row.
 
-These are defaults. To change one, update this section and `configs/features.yaml` in the same commit.
+These are defaults. To change one, update this section and `configs/features.yaml` in the same pull request.
 
 ## Known gaps
 - Coking coal and scrap are named in the input plan but no free source is configured yet. Add them to `scripts/fetch/fetch_inputs.py` once a source is chosen.
 - Steel products have no free source. See `scripts/fetch/fetch_products.py`.
 - Yahoo Finance has no official API. It is an unofficial endpoint and can rate-limit or change. Transient failures are retried, and a run with more than 30% failures exits with code 3. The Alpha Vantage cross-check flags disagreements in `data/processed/crosscheck_report.csv`.
 - The Alpha Vantage free tier allows 25 requests a day and 5 a minute, and returns only the last 100 trading days. The cross-check maps 4 tickers (NUE, STLD, CLF, MT) until the other symbols are verified. The mapping is `AV_SYMBOLS` in `fetch_crosscheck_alphavantage.py`.
+- The FRED fetch uses FRED's public CSV endpoint without a key. FRED stalled on custom User-Agent strings during testing, so `common.py` sends none to FRED. Check this first if FRED starts timing out.
+- Modelling is not started. See `HANDOFF.md` for the decisions needed first: the target, the price field, the publication lags, the split and the baseline.
