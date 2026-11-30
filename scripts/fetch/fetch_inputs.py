@@ -7,7 +7,7 @@ Usage (from the repo root):
   export ENTSOE_TOKEN=...     # optional; without it the two EU power series fail
   python3 scripts/fetch/fetch_inputs.py [--start 2015-01-01]
 
-Exit code: 0 if every series fetched, 2 if any failed.
+Exit code: 0 if every series fetched, 2 if some failed, 3 if more than 30% failed.
 """
 import argparse
 import csv
@@ -18,7 +18,7 @@ import sys
 import urllib.parse
 import xml.etree.ElementTree as ET
 
-from common import INPUT_FILE, SERIES_COLUMNS, SERIES_KEY, append_rows, http_get, now_utc, write_manifest
+from common import INPUT_FILE, SERIES_COLUMNS, SERIES_KEY, append_rows, http_get, now_utc, too_many_failures, write_manifest
 from fetch_prices import fetch_ohlcv  # reuse the Yahoo parser
 
 # series, source, identifier, frequency, unit, region, description
@@ -149,6 +149,10 @@ def main():
             print(f"FAIL  {name:20s} {ident:18s} {type(e).__name__}: {e}", file=sys.stderr)
 
     write_manifest()
+    if too_many_failures(len(failures), len(SERIES)):
+        print(f"{len(failures)} of {len(SERIES)} series failed, run treated as failed: "
+              f"{', '.join(failures)}", file=sys.stderr)
+        return 3
     if failures:
         print(f"{len(failures)} series failed: {', '.join(failures)}", file=sys.stderr)
         return 2

@@ -7,8 +7,10 @@ Usage (from the repo root):
 
 Errors (exit 1): wrong header, bad date or number, duplicate version, price
 inconsistency (high < low, close outside high/low, non-positive price).
-Warnings (exit 0): stale series, large calendar gaps, a ticker missing many
-dates that other tickers have.
+Rows listed in configs/validation.yaml are accepted for the close-outside-range
+rule only, and each one is reported as a warning. Raw files are never edited.
+Warnings (exit 0): accepted exceptions, unused exceptions, stale series, large
+calendar gaps, a ticker missing many dates that other tickers have.
 """
 import csv
 import datetime as dt
@@ -16,18 +18,48 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parents[2]
 PRICES = REPO / "data" / "raw" / "prices" / "shares_daily.csv"
 INPUTS = REPO / "data" / "raw" / "inputs" / "inputs_daily.csv"
 PRODUCTS = REPO / "data" / "raw" / "products" / "products_daily.csv"
+CROSS = REPO / "data" / "raw" / "prices" / "crosscheck_alphavantage_daily.csv"
+EXCEPTIONS_FILE = REPO / "configs" / "validation.yaml"
 
 PRICE_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "adj_close", "volume", "retrieved_at"]
+CROSS_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "volume", "retrieved_at"]
 SERIES_COLUMNS = ["date", "series", "value", "retrieved_at"]
 STALE_DAYS = 7          # warn if a series' last date is older than this many calendar days
 MAX_GAP_DAYS = 5        # warn on calendar gaps longer than this in a ticker's history
 MISSING_SHARE = 0.05    # warn if a ticker lacks more than this share of the union of dates
 
 errors, warnings = [], []
+price_exceptions = []   # from configs/validation.yaml
+accepted = []           # messages for rows that an exception let through
+
+
+def load_exceptions():
+    """Known bad price rows. Each entry needs ticker, date, close and a reason."""
+    if not EXCEPTIONS_FILE.exists():
+        return []
+    cfg = yaml.safe_load(EXCEPTIONS_FILE.read_text(encoding="utf-8")) or {}
+    out = []
+    for e in cfg.get("price_range_exceptions") or []:
+        for key in ("ticker", "date", "close", "reason"):
+            if key not in e:
+                raise ValueError(f"{EXCEPTIONS_FILE.name}: exception missing '{key}': {e}")
+        out.append({"ticker": str(e["ticker"]), "date": str(e["date"]),
+                    "close": float(e["close"]), "reason": str(e["reason"]), "used": False})
+    return out
+
+
+def find_exception(ticker, date, close):
+    """An exception applies only to the same ticker, date and close value."""
+    for ex in price_exceptions:
+        if ex["ticker"] == ticker and ex["date"] == date and abs(ex["close"] - close) < 1e-9:
+            return ex
+    return None
 
 
 def err(msg):
@@ -96,9 +128,35 @@ def check_prices(rows):
         if h is not None and l is not None and h < l:
             err(f"prices line {i} {r['ticker']} {r['date']}: high {h} < low {l}")
         if c is not None and h is not None and l is not None and not (l - 1e-9 <= c <= h + 1e-9):
-            err(f"prices line {i} {r['ticker']} {r['date']}: close {c} outside [{l}, {h}]")
+            ex = find_exception(r["ticker"], r["date"], c)
+            if ex is None:
+                err(f"prices line {i} {r['ticker']} {r['date']}: close {c} outside [{l}, {h}]")
+            else:
+                ex["used"] = True
+                accepted.append(f"{r['ticker']} {r['date']} close {c} accepted by exception: {ex['reason']}")
         if v is not None and v < 0:
             err(f"prices line {i} {r['ticker']} {r['date']}: negative volume")
+
+
+def check_crosscheck(rows):
+    """Cross-check file: no adj_close column, otherwise the same basic price rules."""
+    for i, r in enumerate(rows, start=2):
+        try:
+            parse_date(r["date"])
+        except ValueError:
+            err(f"crosscheck line {i}: bad date {r['date']!r}")
+            continue
+        try:
+            h, l, c, v = (parse_float(r[k]) for k in ["high", "low", "close", "volume"])
+        except ValueError:
+            err(f"crosscheck line {i}: non-numeric value")
+            continue
+        if c is not None and c <= 0:
+            err(f"crosscheck line {i} {r['ticker']} {r['date']}: non-positive close {c}")
+        if h is not None and l is not None and h < l:
+            err(f"crosscheck line {i} {r['ticker']} {r['date']}: high {h} < low {l}")
+        if v is not None and v < 0:
+            err(f"crosscheck line {i} {r['ticker']} {r['date']}: negative volume")
 
 
 def check_series(rows, key_col, name):
@@ -146,6 +204,7 @@ def check_missing_shares(latest, label):
 
 def main():
     today = dt.date.today()
+    price_exceptions.extend(load_exceptions())
 
     price_rows = read(PRICES, PRICE_COLUMNS)
     if price_rows:
@@ -156,6 +215,12 @@ def main():
         check_missing_shares(latest, "prices")
         print(f"prices:   {len(price_rows)} rows, {len({r['ticker'] for r in price_rows})} tickers")
 
+    cross_rows = read(CROSS, CROSS_COLUMNS)
+    if cross_rows:
+        check_duplicates(cross_rows, ["date", "ticker"], "crosscheck")
+        check_crosscheck(cross_rows)
+        print(f"crosscheck: {len(cross_rows)} rows, {len({r['ticker'] for r in cross_rows})} tickers")
+
     for path, label in [(INPUTS, "inputs"), (PRODUCTS, "products")]:
         rows = read(path, SERIES_COLUMNS)
         if rows:
@@ -164,6 +229,12 @@ def main():
             latest = latest_versions(rows, ["date", "series"])
             check_freshness_and_gaps(latest, 1, label, today)
             print(f"{label}: {len(rows)} rows, {len({r['series'] for r in rows})} series")
+
+    for msg in accepted:
+        warn(msg)
+    for ex in price_exceptions:
+        if not ex["used"]:
+            warn(f"unused exception in {EXCEPTIONS_FILE.name}: {ex['ticker']} {ex['date']} close {ex['close']}; remove it or check it")
 
     for w in warnings:
         print(f"WARN  {w}")

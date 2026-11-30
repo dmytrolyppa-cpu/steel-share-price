@@ -5,7 +5,9 @@ Update data/raw/prices/shares_daily.csv (append-only) for the 10 producers.
 Usage (from the repo root):
   python3 scripts/fetch/fetch_prices.py [--start 2015-01-01]
 
-Exit code: 0 if every ticker fetched, 2 if any failed (the rest are still appended).
+Exit code: 0 if every ticker fetched, 2 if some failed (the rest are still appended),
+3 if more than 30% failed (the run should be treated as failed).
+Transient errors (HTTP 429, 5xx, network) are retried with backoff in common.http_get.
 """
 import argparse
 import datetime as dt
@@ -13,7 +15,7 @@ import json
 import sys
 import urllib.parse
 
-from common import PRICE_COLUMNS, PRICE_FILE, PRICE_KEY, append_rows, http_get, now_utc, write_manifest
+from common import PRICE_COLUMNS, PRICE_FILE, PRICE_KEY, append_rows, http_get, now_utc, too_many_failures, write_manifest
 
 # ticker (Yahoo symbol), company, region, currency
 EQUITIES = [
@@ -80,6 +82,10 @@ def main():
             print(f"FAIL  {ticker:10s} {type(e).__name__}: {e}", file=sys.stderr)
 
     write_manifest()
+    if too_many_failures(len(failures), len(EQUITIES)):
+        print(f"{len(failures)} of {len(EQUITIES)} tickers failed, run treated as failed: "
+              f"{', '.join(failures)}", file=sys.stderr)
+        return 3
     if failures:
         print(f"{len(failures)} ticker(s) failed: {', '.join(failures)}", file=sys.stderr)
         return 2

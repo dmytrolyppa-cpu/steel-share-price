@@ -1,0 +1,26 @@
+# Known bad rows in data/raw/prices/shares_daily.csv.
+#
+# Raw files are append-only and are never edited by hand, so a row that is wrong
+# at the source is accepted here instead. An exception covers only the
+# "close outside high/low" rule, and only for the exact ticker, date and close
+# value listed. All other checks still apply. Each accepted row is reported as a
+# WARN line on every run. An exception that matches no row is also reported, so
+# remove it once the source is corrected.
+#
+# Add an entry only after checking the row by hand, and always give a reason.
+
+price_range_exceptions:
+  - ticker: "005490.KS"
+    date: "2024-10-14"
+    close: 367000.0
+    reason: >-
+      Close 367000 is above the day's high 366500. Close and adj_close equal the
+      2024-10-11 values (367000 and 348159.34375), which suggests Yahoo carried the
+      previous close forward. Cause not confirmed at the source.
+
+  - ticker: "004020.KS"
+    date: "2024-01-15"
+    close: 32850.0
+    reason: >-
+      Close 32850 is above the day's high 32750 (about 0.3%). Cause not confirmed
+      at the source.

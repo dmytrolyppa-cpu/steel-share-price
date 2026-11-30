@@ -12,6 +12,10 @@ Standard library only.
 import csv
 import datetime as dt
 import hashlib
+import os
+import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -21,6 +25,30 @@ TIMEOUT = 40
 REPO = Path(__file__).resolve().parents[2]
 RAW = REPO / "data" / "raw"
 MANIFEST = REPO / "data" / "MANIFEST.md"
+ENV_FILE = REPO / ".env"
+
+
+def load_env_file(path=ENV_FILE):
+    """
+    Read KEY=VALUE lines from the git-ignored .env file into os.environ.
+    A variable that is already set in the environment keeps its value.
+    Values are never printed.
+    """
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[len("export "):].strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+load_env_file()
 
 PRICE_FILE = RAW / "prices" / "shares_daily.csv"
 PRICE_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "adj_close", "volume", "retrieved_at"]
@@ -31,18 +59,51 @@ PRODUCT_FILE = RAW / "products" / "products_daily.csv"
 SERIES_COLUMNS = ["date", "series", "value", "retrieved_at"]
 SERIES_KEY = ["date", "series"]
 
+# Cross-check: recent unadjusted closes from Alpha Vantage. No adj_close.
+CROSSCHECK_FILE = RAW / "prices" / "crosscheck_alphavantage_daily.csv"
+CROSSCHECK_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "volume", "retrieved_at"]
+CROSSCHECK_KEY = ["date", "ticker"]
+
 # Shown in MANIFEST.md. Update when a source changes.
 SOURCE_NOTES = {
     "prices/shares_daily.csv": "Yahoo Finance chart endpoint (unofficial, no key). Daily OHLC, adj_close and volume for 10 producers.",
     "inputs/inputs_daily.csv": "FRED CSV endpoint (no key) for PPI and gas/LNG/iron-ore series; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub; ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).",
     "products/products_daily.csv": "No free source configured yet. File holds the header only.",
+    "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",
 }
+
+
+RETRIES = 3           # extra attempts after the first, for transient errors only
+BACKOFF_SECONDS = 2   # waits 2s, 4s, 8s between attempts
+
+# A run where more than 30% of a source's series fail is treated as failed.
+MIN_SUCCESS_SHARE = 0.7
+
+
+def _is_transient(exc):
+    """Rate limits (429), server errors (5xx) and network errors are retried. Other 4xx are not."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 429 or exc.code >= 500
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
 
 
 def http_get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-        return resp.read()
+    for attempt in range(RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                return resp.read()
+        except Exception as exc:
+            if attempt == RETRIES or not _is_transient(exc):
+                raise
+            wait = BACKOFF_SECONDS * 2 ** attempt
+            print(f"  retry {attempt + 1}/{RETRIES} in {wait}s after {type(exc).__name__}: {exc}", file=sys.stderr)
+            time.sleep(wait)
+
+
+def too_many_failures(failed, total):
+    """True when so many series failed that the run should count as failed."""
+    return total > 0 and failed / total > 1 - MIN_SUCCESS_SHARE
 
 
 def now_utc():
@@ -122,6 +183,7 @@ def write_manifest():
         ("prices/shares_daily.csv", PRICE_FILE, "ticker"),
         ("inputs/inputs_daily.csv", INPUT_FILE, "series"),
         ("products/products_daily.csv", PRODUCT_FILE, "series"),
+        ("prices/crosscheck_alphavantage_daily.csv", CROSSCHECK_FILE, "ticker"),
     ]
     out = [
         "# Data manifest",
