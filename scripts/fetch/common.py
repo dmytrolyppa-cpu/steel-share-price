@@ -88,7 +88,8 @@ def _is_transient(exc):
 
 
 def http_get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    headers = {} if "stlouisfed.org" in url else {"User-Agent": UA}
+    req = urllib.request.Request(url, headers=headers)
     for attempt in range(RETRIES + 1):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
