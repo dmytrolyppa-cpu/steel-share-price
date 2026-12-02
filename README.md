@@ -7,7 +7,7 @@ Status (2026-11-30): the data pipeline runs daily through a pull request. No pre
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
   - `prices/shares_daily.csv`: 10 producers, daily OHLC, adj_close, volume
-  - `inputs/inputs_daily.csv`: raw material and energy series (HRC, iron ore, gas, power, oil, coking coal, freight)
+  - `inputs/inputs_daily.csv`: raw material and energy series (HRC, iron ore, scrap, gas, power, oil, coking coal, freight)
   - `products/products_daily.csv`: steel product prices (HRC, rebar, billets, slabs, pig iron). No free source yet.
   - `prices/crosscheck_alphavantage_daily.csv`: recent unadjusted closes from Alpha Vantage, last 100 trading days, for 4 verified tickers. Cross-check only, no adj_close.
   - `factors/factors_daily.csv`: exchange rates (USD/KRW, USD/JPY, EUR/USD) and regional equity indices, used as control variables. FX from the Fed H.10 release via FRED (primary) and Yahoo (cross-check)
@@ -145,6 +145,7 @@ Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region
   - `coking_coal_dce`: Dalian coking coal futures, main contract, from Sina Finance (unofficial endpoint, the one the akshare package reads), in CNY. The main contract switches on liquidity, so `build_panel.py` finds roll jumps by size alone and lists each one in `panel_quality.md` with the open-interest change that day (`coking_coal_dce_oi`). Check that list after a fetch: a real contract switch shows a large open-interest change.
   - `met_coal_hcc`: Warrior Met Coal's dividend-adjusted share price, from 2017-04. It is a share price, so part of its correlation with steel shares is shared stock-market mood, not coal cost.
   - `freight_bdry`: the BDRY ETF of capesize and panamax freight futures, from 2018-03. Same caveat as HCC.
+- **Scrap**: `scrap_hms_turkey_futures` is CME's HMS 80/20 ferrous scrap CFR Turkey futures (Yahoo `FSF=F`), the global import benchmark. It is thinly traded and a monthly-average contract, so like HRC it has many unchanged days and month-end roll jumps; prefer weekly data. `us_scrap_ppi` (FRED WPU1012, monthly, 45-day lag) is the US domestic scrap price index, closer to what US electric-arc mills pay, for robustness checks.
 - **Oil** is EIA spot via FRED (`brent_spot`, `wti_spot`), with no contract rolls. WTI was negative on 2020-04-20; the panel drops that day (`drop_nonpositive`). FRED posts these a few days late.
 - Coking coal and scrap are named in the input plan but no free source is configured yet. Add them to `scripts/fetch/fetch_inputs.py` once a source is chosen.
 - Steel products have no free source. See `scripts/fetch/fetch_products.py`.
