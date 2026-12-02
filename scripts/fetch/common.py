@@ -70,7 +70,7 @@ CROSSCHECK_KEY = ["date", "ticker"]
 # Shown in MANIFEST.md. Update when a source changes.
 SOURCE_NOTES = {
     "prices/shares_daily.csv": "Yahoo Finance chart endpoint (unofficial, no key). Daily OHLC, adj_close and volume for 10 producers.",
-    "inputs/inputs_daily.csv": "FRED CSV endpoint (no key) for PPI and gas/LNG/iron-ore series; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub; ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).",
+    "inputs/inputs_daily.csv": "FRED CSV endpoint (no key) for PPI, gas/LNG/iron-ore series and Brent/WTI spot oil; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub, and adjusted closes for Warrior Met Coal (HCC, coking-coal proxy) and the BDRY freight ETF; Sina Finance for Dalian coking coal futures (main contract close and open interest); ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).",
     "products/products_daily.csv": "No free source configured yet. File holds the header only.",
     "factors/factors_daily.csv": "FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.",
     "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",

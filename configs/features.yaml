@@ -29,6 +29,10 @@ daily_series:
   - henry_hub_futures
   - eu_power_de_da
   - eu_power_fr_da
+  - brent_spot
+  - coking_coal_dce
+  - met_coal_hcc
+  - freight_bdry
 
 # Inputs observed monthly (dated the 1st, published later)
 monthly_series:

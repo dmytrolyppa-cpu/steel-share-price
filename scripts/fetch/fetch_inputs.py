@@ -3,6 +3,10 @@
 Update data/raw/inputs/inputs_daily.csv (append-only): energy, iron ore and steel
 input series for US, EU, Japan and Korea.
 
+Sources: FRED CSV endpoint (no key), Yahoo Finance chart endpoint (unofficial), ENTSO-E
+(needs ENTSOE_TOKEN), and Sina Finance for Dalian (DCE) coking coal futures (unofficial,
+no key; the same endpoint the akshare package reads).
+
 Usage (from the repo root):
   export ENTSOE_TOKEN=...     # optional; without it the two EU power series fail
   python3 scripts/fetch/fetch_inputs.py [--start 2015-01-01]
@@ -13,6 +17,7 @@ import argparse
 import csv
 import datetime as dt
 import io
+import json
 import os
 import sys
 import urllib.parse
@@ -45,6 +50,21 @@ SERIES = [
      "Germany-Luxembourg day-ahead power, daily mean"),
     ("eu_power_fr_da", "entsoe", "10YFR-RTE------C", "daily", "EUR/MWh", "EU",
      "France day-ahead power, daily mean"),
+    # Oil: EIA spot prices via FRED (no contract rolls)
+    ("brent_spot", "fred", "DCOILBRENTEU", "daily", "USD/bbl", "GLOBAL",
+     "Brent crude spot, Europe (EIA)"),
+    ("wti_spot", "fred", "DCOILWTICO", "daily", "USD/bbl", "US",
+     "WTI crude spot, Cushing (EIA); negative on 2020-04-20"),
+    # Coking coal: no free daily benchmark, so two stand-ins
+    ("coking_coal_dce", "sina", "JM0:close", "daily", "CNY/t", "CN",
+     "Dalian coking coal futures, main contract, close (Sina)"),
+    ("coking_coal_dce_oi", "sina", "JM0:oi", "daily", "contracts", "CN",
+     "Dalian coking coal futures, main contract, open interest (Sina); for roll checks"),
+    ("met_coal_hcc", "yahoo_adj", "HCC", "daily", "USD, adjusted", "US",
+     "Warrior Met Coal share price, dividend-adjusted: a coking-coal proxy, not a coal price"),
+    # Freight: no free daily Baltic index history, so an ETF of dry-bulk freight futures
+    ("freight_bdry", "yahoo_adj", "BDRY", "daily", "USD, adjusted", "GLOBAL",
+     "Breakwave Dry Bulk Shipping ETF (capesize/panamax freight futures): a freight proxy"),
 ]
 
 
@@ -65,6 +85,46 @@ def fetch_fred(series_id, start):
 
 def fetch_yahoo_close(symbol, start):
     return [(r["date"], r["close"]) for r in fetch_ohlcv(symbol, start)]
+
+
+def fetch_yahoo_adj(symbol, start):
+    """Adjusted close, for shares and ETFs, so that dividends do not show as price drops."""
+    rows = [(r["date"], r["adj_close"]) for r in fetch_ohlcv(symbol, start) if r["adj_close"] is not None]
+    if not rows:
+        raise ValueError("no adjusted closes returned")
+    return rows
+
+
+_SINA_CACHE = {}
+SINA_FIELDS = {"close": "c", "settle": "s", "oi": "p"}
+
+
+def parse_sina_kline(text):
+    """Sina's JSONP answer: var _JM0=([{"d": date, "o","h","l","c","v","p","s"}, ...]);"""
+    start = text.find("([")
+    end = text.rfind("])")
+    if start < 0 or end < 0:
+        raise ValueError("unexpected Sina answer (no JSON array)")
+    return json.loads(text[start + 1:end + 1])
+
+
+def fetch_sina(ident, start):
+    """
+    Chinese futures daily data from Sina Finance. ident is "<symbol>:<field>", e.g. "JM0:close".
+    JM0 is the Dalian coking coal main (most active) contract; it switches contract a few
+    times a year, which causes jumps that build_panel.py removes.
+    """
+    symbol, field = ident.split(":")
+    if symbol not in _SINA_CACHE:
+        url = ("https://stock2.finance.sina.com.cn/futures/api/jsonp.php/"
+               f"var%20_{symbol}=/InnerFuturesNewService.getDailyKLine?symbol={symbol}")
+        _SINA_CACHE[symbol] = parse_sina_kline(http_get(url).decode("utf-8", "replace"))
+    key = SINA_FIELDS[field]
+    rows = [(r["d"], r[key]) for r in _SINA_CACHE[symbol]
+            if r.get("d", "") >= start and r.get(key) not in (None, "")]
+    if not rows:
+        raise ValueError(f"no {field} values from Sina for {symbol}")
+    return rows
 
 
 def _local(tag):
@@ -134,6 +194,10 @@ def main():
                 pairs = fetch_fred(ident, a.start)
             elif src == "yahoo":
                 pairs = fetch_yahoo_close(ident, a.start)
+            elif src == "yahoo_adj":
+                pairs = fetch_yahoo_adj(ident, a.start)
+            elif src == "sina":
+                pairs = fetch_sina(ident, a.start)
             elif src == "entsoe":
                 if not token:
                     raise RuntimeError("ENTSOE_TOKEN not set")

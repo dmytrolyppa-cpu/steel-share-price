@@ -80,12 +80,19 @@ def bday_position(dates, side):
 
 
 def detect_rolls(dates, ret, spec):
-    """Roll jumps: inside the roll window and larger than k x robust scale of recent non-zero moves."""
+    """
+    Roll jumps: larger than k x robust scale of recent non-zero moves and, unless
+    side is "any", inside the roll window (business days from month end or start).
+    side "any" is for contracts that switch on liquidity rather than on a date.
+    """
     nonzero_abs = ret.where(ret != 0).abs()
     scale = nonzero_abs.rolling(250, min_periods=60).median().shift(1) * 1.4826
+    big = ret.abs() > spec["k"] * scale
+    if spec["side"] == "any":
+        return big
     pos = bday_position(dates, spec["side"])
     in_window = (pos >= spec["from"]) & (pos <= spec["to"])
-    return pd.Series(in_window, index=ret.index) & (ret.abs() > spec["k"] * scale)
+    return pd.Series(in_window, index=ret.index) & big
 
 
 # --------------------------------------------------------------------------- producers
@@ -139,6 +146,11 @@ def build_series(name, spec, raw, buffer):
         return None, {"missing": True}
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     df = df.dropna(subset=["value"]).sort_values("date")
+    n_nonpos = 0
+    if spec.get("drop_nonpositive"):
+        nonpos = df["value"] <= 0
+        n_nonpos = int(nonpos.sum())
+        df = df[~nonpos]
     df["label"] = df["date"] + pd.Timedelta(days=spec.get("label_shift_days", 0))
     df["asof_utc"] = to_utc(df["label"], spec["asof"], spec["tz"])
     retrieved = pd.to_datetime(df["retrieved_at"], utc=True)
@@ -173,7 +185,15 @@ def build_series(name, spec, raw, buffer):
         "roll_jumps": [(d.date(), r) for d, r in zip(df.loc[jumps, "date"], ret[jumps])],
         "roll_share_sq": float((ret[jumps] ** 2).sum() / sq_total) if sq_total else 0.0,
         "transform": tr,
+        "nonpositive_dropped": n_nonpos,
     }
+    if spec.get("roll", {}).get("check_with"):
+        oi = raw[spec["file"]]
+        oi = oi[oi["series"] == spec["roll"]["check_with"]].copy()
+        oi["v"] = pd.to_numeric(oi["value"], errors="coerce")
+        oi = oi.set_index("date")["v"].sort_index()
+        chg = np.log(oi).diff()
+        stats["roll_check"] = {d.date(): (float(chg.get(d, np.nan))) for d in df.loc[jumps, "date"]}
     return df[["label", "asof_utc", "lvl"]], stats
 
 
@@ -287,7 +307,17 @@ def write_quality(path, cfg, p_stats, s_stats, lag_table, daily, weekly, series_
     for n in series_names:
         s = s_stats[n]
         if s.get("roll_jumps"):
-            L.append(f"- {n}: " + ", ".join(f"{d} ({r:+.3f})" for d, r in s["roll_jumps"]))
+            if s.get("roll_check"):
+                L.append(f"- {n} (with the log change in open interest that day, which is large when the "
+                         "main contract switches): " + ", ".join(
+                             f"{d} ({r:+.3f}; OI {s['roll_check'].get(d, float('nan')):+.2f})" for d, r in s["roll_jumps"]))
+            else:
+                L.append(f"- {n}: " + ", ".join(f"{d} ({r:+.3f})" for d, r in s["roll_jumps"]))
+    dropped = [(n, s_stats[n]["nonpositive_dropped"]) for n in series_names
+               if s_stats[n].get("nonpositive_dropped")]
+    if dropped:
+        L += ["", "Non-positive values dropped (log needs positive prices): " +
+              ", ".join(f"{n} {k}" for n, k in dropped)]
 
     L += ["", "## How the series line up", "",
           "Typical gap, in calendar days, between a producer's trading date and the label date "
