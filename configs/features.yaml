@@ -33,7 +33,7 @@ daily_series:
   - coking_coal_dce
   - met_coal_hcc
   - freight_bdry
-  - scrap_hms_turkey_futures
+  - scrap_sims
 
 # Inputs observed monthly (dated the 1st, published later)
 monthly_series:

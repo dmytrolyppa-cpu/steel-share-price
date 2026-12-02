@@ -64,8 +64,12 @@ SERIES = [
      "Warrior Met Coal share price, dividend-adjusted: a coking-coal proxy, not a coal price"),
     # Scrap: CME HMS 80/20 ferrous scrap CFR Turkey futures (thinly traded; monthly-average
     # contract like HRC), and the monthly US scrap PPI as a cross-check
+    # Yahoo returns only the latest day for FSF=F (no history). Kept so that history
+    # builds up from 2026-12-02; not used in the panel until there are a few years.
     ("scrap_hms_turkey_futures", "yahoo", "FSF=F", "daily", "USD/t", "GLOBAL",
-     "CME HMS 80/20 ferrous scrap, CFR Turkey (Platts) futures, close"),
+     "CME HMS 80/20 ferrous scrap, CFR Turkey (Platts) futures, close; history only from 2026-11"),
+    ("scrap_sims", "yahoo_adj_local", "SGM.AX", "daily", "AUD, adjusted", "GLOBAL",
+     "Sims Ltd share price (ASX), dividend-adjusted: a scrap proxy, not a scrap price"),
     ("us_scrap_ppi", "fred", "WPU1012", "monthly", "index 1982=100", "US",
      "US PPI, iron and steel scrap"),
     # Freight: no free daily Baltic index history, so an ETF of dry-bulk freight futures
@@ -99,6 +103,38 @@ def fetch_yahoo_adj(symbol, start):
     if not rows:
         raise ValueError("no adjusted closes returned")
     return rows
+
+
+def fetch_yahoo_adj_local(symbol, start):
+    """
+    Adjusted close dated in the exchange's own time zone. Needed for Sydney: the ASX opens
+    at 10:00 local, which is 23:00 UTC the day before in Australian summer, so a UTC date
+    would put those bars a day early.
+    """
+    p1 = int(dt.datetime.fromisoformat(start).replace(tzinfo=dt.timezone.utc).timestamp())
+    p2 = int(dt.datetime.now(dt.timezone.utc).timestamp())
+    q = urllib.parse.urlencode({"period1": p1, "period2": p2, "interval": "1d", "events": "history"})
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?{q}"
+    return parse_yahoo_adj_local(json.loads(http_get(url)))
+
+
+def parse_yahoo_adj_local(payload):
+    from zoneinfo import ZoneInfo
+    results = payload["chart"]["result"]
+    if not results:
+        raise ValueError("empty result (symbol may be wrong)")
+    r = results[0]
+    tz = ZoneInfo(r.get("meta", {}).get("exchangeTimezoneName") or "UTC")
+    adj = ((r["indicators"].get("adjclose") or [{}])[0].get("adjclose")) or []
+    out = {}
+    for i, ts in enumerate(r.get("timestamp", [])):
+        v = adj[i] if i < len(adj) else None
+        if v is None:
+            continue
+        out[dt.datetime.fromtimestamp(ts, tz).date().isoformat()] = v
+    if not out:
+        raise ValueError("no adjusted closes returned")
+    return sorted(out.items())
 
 
 _SINA_CACHE = {}
@@ -202,6 +238,8 @@ def main():
                 pairs = fetch_yahoo_close(ident, a.start)
             elif src == "yahoo_adj":
                 pairs = fetch_yahoo_adj(ident, a.start)
+            elif src == "yahoo_adj_local":
+                pairs = fetch_yahoo_adj_local(ident, a.start)
             elif src == "sina":
                 pairs = fetch_sina(ident, a.start)
             elif src == "entsoe":

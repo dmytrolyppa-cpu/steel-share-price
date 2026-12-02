@@ -71,11 +71,10 @@ daily_series:
                       roll: {side: any, k: 6, check_with: coking_coal_dce_oi,
                              keep: [{date: "2025-07-28", reason: "Real limit-down day (-11%, close 1100.5) after five limit-up sessions and new DCE position limits; not a contract switch"}]}}
   met_coal_hcc:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
-  # Scrap: CME HMS 80/20 CFR Turkey futures. Thinly traded, monthly-average contract like
-  # HRC, so expect unchanged days and month-end roll jumps (same roll rule as HRC; check
-  # the list in panel_quality.md after the first fetch).
-  scrap_hms_turkey_futures: {file: inputs, transform: log, asof: "17:00", tz: America/New_York, max_age_days: 7,
-                      roll: {side: end, from: 0, to: 4, k: 5}}
+  # Scrap: no free daily scrap price with history (Yahoo keeps none for CME HMS Turkey
+  # futures, FSF=F). Daily stand-in: Sims Ltd, the largest listed scrap recycler (ASX close
+  # 16:10 Sydney). The real price is the monthly US scrap PPI below, analysed monthly.
+  scrap_sims:        {file: inputs,  transform: log,  asof: "16:10", tz: Australia/Sydney, max_age_days: 7}
   # Freight: BDRY ETF (dry-bulk freight futures), NYSE Arca, from 2018-03.
   freight_bdry:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
   # FX: Fed H.10 noon New York rates (primary). Local currency per USD.

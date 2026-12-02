@@ -81,7 +81,8 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | Europe gas import price | FRED (PNGASEUUSDM) | Monthly | USD/MMBtu |
 | Japan LNG import price | FRED (PNGASJPUSDM) | Monthly | USD/MMBtu |
 | Iron ore 62% Fe spot | FRED (PIORECRUSDM) | Monthly | USD/dmt |
-| HMS 80/20 ferrous scrap, CFR Turkey | Yahoo (FSF=F), CME futures | Daily, thinly traded | USD/t |
+| HMS 80/20 ferrous scrap, CFR Turkey | Yahoo (FSF=F), CME futures | Latest day only (no history from Yahoo); kept to build history | USD/t |
+| Scrap, recycler (stand-in) | Yahoo, Sims Ltd (SGM.AX), adjusted close, dated in Sydney time | Daily | AUD |
 | US iron and steel scrap PPI | FRED (WPU1012) | Monthly | Index 1982=100 |
 | Brent and WTI crude spot | FRED (DCOILBRENTEU, DCOILWTICO; EIA) | Daily, posted a few days late | USD/bbl |
 | Coking coal, China (stand-in) | Sina Finance, DCE main contract JM0: close and open interest | Daily | CNY/t; contracts |
@@ -126,6 +127,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Scrap reworked: Yahoo has no FSF=F history, so Sims Ltd (SGM.AX, Sydney-time dating) is the daily stand-in and the US scrap PPI is analysed monthly (`corr_monthly.csv`, lags -2 to +2). FSF=F kept to accumulate history, not in the panel. `build_panel.py` skips a series with no usable rows instead of failing |
 | 2026-12-02 | French day-ahead power now fetches; added to the panel like German power |
 | 2026-12-02 | Scrap added: CME HMS 80/20 CFR Turkey futures (Yahoo FSF=F, daily) and US iron and steel scrap PPI (FRED WPU1012, monthly, 45-day lag). Stage 1 covers the daily series |
 | 2026-12-02 | `keep` list for roll rules (dates checked as real moves); DCE 2025-07-28 kept. Stage 1 rerun with the new inputs; dashboard updated |
@@ -156,6 +158,7 @@ At 45 days, the three September-release series are treated as available six days
 - Lead-lag: little sign that last week's input move predicts this week's share return (most k > 0 bars inside the ±0.08 band). US and EU steel shares show a slight, borderline tendency to move 1-3 weeks before HRC futures (+0.06 to +0.08, at the edge of the band).
 - Lead-lag for the new inputs: Dalian coking coal shows +0.13 at one week ahead for Japan (borderline); otherwise no input's previous-week move clearly leads.
 - Dalian coking coal rolls: 7 jumps removed by size (`panel_quality.md`). The -13.5% move on 2025-07-28 is kept: it was a real limit-down day (close 1100.5 yuan) after five limit-up sessions and new DCE position limits (`keep` in `configs/panel.yaml`).
+- Monthly (US scrap PPI, US steel PPI, World Bank iron ore; about 140 months): in the same month, scrap moves with steel shares only weakly (+0.02 to +0.10 by region, market-adjusted); iron ore is stronger (+0.19 to +0.23). The largest values are at k = -1: share returns line up with next month's scrap PPI change (+0.22 to +0.35) and steel PPI change. Part of this is timing (the PPI is priced around the 13th, so its change overlaps the second half of the share month), so a full one-month lead cannot be claimed from monthly data.
 - Implication for Stage 2: model with the market factor included, allow time-varying betas, and expect small predictive power from commodity returns alone.
 
 ## Before modelling
@@ -173,7 +176,8 @@ Decide these first. Each one changes the model:
 
 - Coking coal and freight use stand-ins, not benchmarks. Dalian coking coal (Sina, unofficial endpoint, CNY, Chinese domestic market) is a real price; Warrior Met Coal (HCC) and BDRY are traded securities, so part of their link to steel shares is general market mood. A Platts, Argus or SGX coking coal series, or the Baltic indices, would need a paid source.
 - Dalian coking coal rolls are found by size (more than 6 robust standard deviations), not by date. Check the list in `panel_quality.md` against the open-interest change after each change of rule.
-- Scrap: the daily series is the Turkish import benchmark, not US domestic scrap (what Nucor and Steel Dynamics buy). The US scrap PPI is monthly only. A daily US scrap price (for example, AMM or Fastmarkets shredded scrap) needs a paid source.
+- Scrap: no free daily scrap price with history. The real price used is the monthly US scrap PPI; the daily stand-in is Sims Ltd's share price (equity-mood caveat, as for HCC). Yahoo serves only the latest day of the CME HMS Turkey futures, so that series is accumulating from 2026-11 and is not in the panel. A daily US scrap price (AMM, Fastmarkets, Argus) needs a paid source.
+- `fetch_prices.py` dates Yahoo bars by UTC date, which would be a day early for Sydney in Australian summer; `fetch_inputs.py` uses exchange-time dating (`yahoo_adj_local`) for Sims.
 - Steel products have no free source. `fetch_products.py` is a placeholder.
 - Japan and Korea power prices (JEPX, KPX) have no free API. The Japan LNG import price stands in for both.
 - Yahoo Finance has no official API and is unofficial. It can rate-limit or change. Failed series are logged, the rest still run, transient errors are retried, and a run with more than 30% failures exits with code 3.
