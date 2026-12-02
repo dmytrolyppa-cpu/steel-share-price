@@ -1,0 +1,2 @@
+# Optional extras for scripts/analysis/ (charts). Not needed by the data pipeline or CI.
+matplotlib

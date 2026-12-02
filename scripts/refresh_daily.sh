@@ -45,6 +45,11 @@ run_fetch fetch_factors python3 scripts/fetch/fetch_factors.py
 python3 scripts/validate/check_data.py || fail "check_data failed (see ERROR lines above)"
 python3 scripts/features/build_features.py || fail "build_features failed"
 
+# Stage 0 panel: report only, rebuilds data/processed/ and never stops the run.
+set +e
+python3 scripts/features/build_panel.py || echo "WARN: build_panel failed (data refresh continues)"
+set -e
+
 # Cross-check is report only: it never stops the run.
 set +e
 python3 scripts/fetch/fetch_crosscheck_alphavantage.py

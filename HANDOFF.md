@@ -9,7 +9,8 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 - **Data pipeline:** working. Prices, futures and ENTSO-E power refresh daily. Macro series (FRED) refresh once the User-Agent fix below is in place.
 - **Gate:** `main` is protected by a ruleset (pull request required, `check_data` must pass, force pushes and deletions blocked). The repo is public, so GitHub enforces it.
 - **Scheduled refresh:** runs `scripts/refresh_daily.sh` on weekdays at 23:37 Madrid time. The script opens a PR and merges it only if `check_data` passes.
-- **Modelling:** not started. `models/` and `notebooks/` have no model code. The target and the price field are not yet decided (see "Before modelling").
+- **Analysis:** Stage 1 done (2026-12-02): `stage1_correlations.py`. Findings below.
+- **Modelling:** Stage 0 done (2026-12-02): `build_panel.py` builds aligned daily and weekly return panels with a quality report, and `stationarity.py` runs ADF/KPSS. No model code yet. The target is not yet decided (see "Before modelling").
 
 ## Repo and location
 
@@ -41,6 +42,12 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | `data/raw/prices/crosscheck_alphavantage_daily.csv` | Append-only cross-check closes. No adj_close |
 | `scripts/features/build_features.py` | Builds `data/processed/features.csv` from the latest version of each row |
 | `configs/features.yaml` | Universe, lookbacks, fill limit and publication lag (currently 45 days for all monthly series) |
+| `scripts/features/build_panel.py` | Stage 0 panel: `panel_daily.csv`, `panel_weekly.csv`, `panel_quality.md` in `data/processed/`. Own-calendar returns, as-of alignment in UTC (overlap and known), roll-jump removal, power re-dated, FX and market controls, per-series monthly lags |
+| `scripts/analysis/stationarity.py` | ADF and KPSS on the daily panel (numpy only). Writes `data/processed/stationarity.md` |
+| `scripts/analysis/stage1_correlations.py` | Stage 1: full-sample, market-adjusted, rolling 52-week, lead-lag and sub-period correlations. Writes `data/processed/stage1/` |
+| `scripts/analysis/export_stage1_dashboard.py` | Writes the Stage 1 results as JSON (with the code attached) for the Stage 1 dashboard |
+| `requirements-analysis.txt` | Optional: matplotlib for the Stage 1 charts. Not used by CI |
+| `configs/panel.yaml` | Producer closes, input as-of times, roll windows, max ages, monthly lags, weekly anchor |
 | `configs/validation.yaml` | Exceptions to the close-within-high/low rule, one entry per known bad raw row, with a reason. Currently 2 entries |
 | `data/raw/` | Append-only source data: prices, inputs, products, factors |
 | `data/MANIFEST.md` | Generated. Sources, row counts, date ranges and checksums |
@@ -113,6 +120,8 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Stage 1 correlations: `stage1_correlations.py`, `export_stage1_dashboard.py`, `requirements-analysis.txt`. Dashboard "Steel producers vs inputs: Stage 1 correlations" on claude.ai |
+| 2026-12-02 | Stage 0 panel: `build_panel.py`, `configs/panel.yaml`, `stationarity.py`. Panel runs in the daily refresh as report only. Monthly lags in the panel: 45 days PPI, 55 days World Bank series |
 | 2026-12-02 | `compare_fx.py` aligns each H.10 date with the next Yahoo date (Yahoo FX value dated D is the start-of-D rate). Futures and index dating checked: no shift |
 | 2026-12-02 | FX (H.10 primary, Yahoo cross-check) and regional indices added: `fetch_factors.py`, `compare_fx.py`, factors file in the validator (positive values, 12-day staleness allowance for H.10), manifest and daily refresh |
 | 2026-11-30 | Yahoo fetch hardened: retries with backoff, exit 3 on more than 30% failures |
@@ -125,13 +134,23 @@ At 45 days, the three September-release series are treated as available six days
 | 2026-11-30 | `scripts/refresh_daily.sh` and `validate.yml` added. Scheduled task now runs the script and opens a PR |
 | 2026-11-30 | Observed publication lags recorded. Global lag kept at 45 days |
 
+## Stage 1 findings (2026-12-02, weekly, 2015 to 2026)
+
+- The market factor dominates: producers' weekly correlation with their regional index is 0.46 to 0.61.
+- Iron ore is the only input linked to every region after removing the market: market-adjusted correlation +0.06 to +0.25 by producer, +0.14 to +0.21 by region, significant for 9 of 10 producers.
+- HRC matters only in the US and EU (about +0.10 market-adjusted), and in the US it rose to about +0.26 in 2023-2026. Japan and Korea: about zero.
+- Gas and power: near zero overall. Henry Hub gas shows about +0.10 for MT, Salzgitter and thyssenkrupp; TTF is slightly negative for thyssenkrupp (-0.09).
+- The links are unstable: the iron ore link was 0.3 to 0.45 in 2016-2019 and is near zero now; the US HRC link peaked near 0.5 in 2024-2025 and has faded.
+- Lead-lag: little sign that last week's input move predicts this week's share return (most k > 0 bars inside the ±0.08 band). US and EU steel shares show a slight, borderline tendency to move 1-3 weeks before HRC futures (+0.06 to +0.08, at the edge of the band).
+- Implication for Stage 2: model with the market factor included, allow time-varying betas, and expect small predictive power from commodity returns alone.
+
 ## Before modelling
 
 Decide these first. Each one changes the model:
 
 1. **Target.** The next-period return, for example the next 5 trading days, for each producer. Choose the horizon and whether it is raw or relative to the sector.
 2. **Price field.** `price_field` is `adj_close` (`configs/features.yaml`). Confirm this is what you want for the target, because the cross-check uses unadjusted closes.
-3. **Publication lags.** Resolve the 51-day question above, or accept the 45-day global value knowingly.
+3. **Publication lags.** The panel uses 55 days for the three World Bank series and 45 for the PPI (`configs/panel.yaml`). `build_features.py` still uses 45 for all. Confirm on ALFRED when convenient.
 4. **Split.** Use a time-ordered split with walk-forward evaluation. Do not shuffle rows, and do not let a model see values from after its feature date.
 5. **Baseline.** Compare any model against a naive baseline, such as the previous return or zero return, before judging it.
 6. **Coverage.** Check `data/MANIFEST.md` for the date range of each series. The monthly series start later than the prices, and the first rows are dropped.
@@ -148,6 +167,9 @@ Decide these first. Each one changes the model:
 - FRED's CSV endpoint stalled on custom User-Agent strings during testing. The fix sends no User-Agent to FRED. If FRED starts stalling again, check this first.
 - Yahoo FX dating: the value dated D is the rate at the start of D (end of the previous trading day). Measured on 2015-2026: H.10 on d matches Yahoo on the next date (daily-change correlation 0.65-0.79, against about 0.2 on the same date). Raw dates are kept; `compare_fx.py` and feature building align them. H.10 is the primary FX series.
 - Dating checked 2026-12-02 with lagged correlations of daily changes: Yahoo futures (HRC, iron ore, Henry Hub vs FRED spot) and the indices line up best on the same date, so the UTC dating in `fetch_prices.py` is fine for them.
+- HRC futures are a monthly-average contract: 82% of squared daily moves are roll jumps (removed in the panel), and 34% of days are unchanged. Use weekly data for HRC, or find a second-month or spot HRC series.
+- Iron ore futures also roll at month start (99 jumps removed; 61% of squared daily moves).
+- `fetch_entsoe` groups power by UTC date, not Central European date. Each daily mean therefore includes one or two hours of the next delivery day.
 - `fetch_entsoe` in `fetch_inputs.py` imports `datetime` locally as `_dt`. It works, but it can be simplified.
 
 ## How to change things

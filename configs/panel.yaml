@@ -1,0 +1,95 @@
+# Settings for scripts/features/build_panel.py (Stage 0: aligned return panel).
+# Change a value here, not in the script. See README.md, "Return panel".
+#
+# Times: each series has an "as-of" time, the local time at which a value dated D
+# is fixed, given as HH:MM plus an IANA time zone. Daylight saving is handled per date.
+# Where the exact time is uncertain, a later time is used, so that strict ("known")
+# alignment never uses a value before it existed.
+
+start: "2015-01-01"
+
+# ---- Producers -------------------------------------------------------------
+# close: local close time of the listing used. market: own-region index series.
+# fx: local currency per USD (log), or null for USD-quoted listings.
+producers:
+  NUE:       {region: US, currency: USD, close: "16:00", tz: America/New_York, market: idx_us_sp500,     fx: null}
+  STLD:      {region: US, currency: USD, close: "16:00", tz: America/New_York, market: idx_us_sp500,     fx: null}
+  CLF:       {region: US, currency: USD, close: "16:00", tz: America/New_York, market: idx_us_sp500,     fx: null}
+  MT:        {region: EU, currency: USD, close: "16:00", tz: America/New_York, market: idx_eu_stoxx600,  fx: null}   # NYSE listing; EU business
+  TKA.DE:    {region: EU, currency: EUR, close: "17:30", tz: Europe/Berlin,    market: idx_eu_stoxx600,  fx: fx_usdeur_h10}
+  SZG.DE:    {region: EU, currency: EUR, close: "17:30", tz: Europe/Berlin,    market: idx_eu_stoxx600,  fx: fx_usdeur_h10}
+  5401.T:    {region: JP, currency: JPY, close: "15:30", tz: Asia/Tokyo,       market: idx_jp_nikkei225, fx: fx_usdjpy_h10}
+  5411.T:    {region: JP, currency: JPY, close: "15:30", tz: Asia/Tokyo,       market: idx_jp_nikkei225, fx: fx_usdjpy_h10}
+  005490.KS: {region: KR, currency: KRW, close: "15:30", tz: Asia/Seoul,       market: idx_kr_kospi,     fx: fx_usdkrw_h10}
+  004020.KS: {region: KR, currency: KRW, close: "15:30", tz: Asia/Seoul,       market: idx_kr_kospi,     fx: fx_usdkrw_h10}
+
+price_field: adj_close
+# A producer row is dropped as a non-trading day when volume is 0 and the close
+# equals the previous close (Yahoo carries the previous day forward).
+drop_zero_volume_repeats: true
+# Daily log returns larger than this in absolute value are flagged, not removed.
+extreme_return: 0.20
+# Producer returns spanning more than this many calendar days are flagged (long holidays).
+max_gap_days: 6
+
+# ---- Daily series ----------------------------------------------------------
+# file: inputs | factors.  transform: log (log level, log returns) | diff (level,
+# simple differences; used for power, which can be negative) | log_inverse (log of
+# 1/value; turns USD per EUR into EUR per USD). source: raw series name if the
+# panel name differs.
+# label_shift_days: added to the raw date to get the date the value became known
+# (-1 for day-ahead power: the price for delivery day D is set on D-1).
+# roll: continuous front-month futures jump when the contract rolls. A return is a
+# roll jump when it falls in the window (business days before month end, or after
+# month start) and exceeds k times the robust scale of the series' non-zero moves
+# over the previous 250 observations. Roll jumps are removed from the adjusted level.
+# max_age_days: an aligned value older than this at the producer's close is missing.
+daily_series:
+  us_hrc_futures:    {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7,
+                      roll: {side: end, from: 0, to: 4, k: 5}}       # CME HRC, monthly-average contract
+  iron_ore_futures:  {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7,
+                      roll: {side: start, from: 0, to: 1, k: 5}}     # CME iron ore 62% Fe, monthly-average contract
+  henry_hub_futures: {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7,
+                      roll: {side: end, from: 1, to: 4, k: 5}}
+  ttf_gas_futures:   {file: inputs,  transform: log,  asof: "18:00", tz: Europe/Amsterdam, max_age_days: 7,
+                      roll: {side: end, from: 0, to: 2, k: 5}}
+  us_henry_hub_spot: {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7}
+  eu_power_de_da:    {file: inputs,  transform: diff, asof: "13:00", tz: Europe/Berlin,    max_age_days: 4,
+                      label_shift_days: -1}
+  # FX: Fed H.10 noon New York rates (primary). Local currency per USD.
+  fx_usdkrw_h10:     {file: factors, transform: log,         asof: "12:00", tz: America/New_York, max_age_days: 7}
+  fx_usdjpy_h10:     {file: factors, transform: log,         asof: "12:00", tz: America/New_York, max_age_days: 7}
+  fx_usdeur_h10:     {file: factors, transform: log_inverse, asof: "12:00", tz: America/New_York, max_age_days: 7,
+                      source: fx_eurusd_h10}
+  # Regional equity indices
+  idx_us_sp500:      {file: factors, transform: log, asof: "16:00", tz: America/New_York, max_age_days: 7}
+  idx_eu_stoxx600:   {file: factors, transform: log, asof: "17:30", tz: Europe/Berlin,    max_age_days: 7}
+  idx_jp_nikkei225:  {file: factors, transform: log, asof: "15:30", tz: Asia/Tokyo,       max_age_days: 7}
+  idx_kr_kospi:      {file: factors, transform: log, asof: "15:30", tz: Asia/Seoul,       max_age_days: 7}
+
+# ---- Monthly series (robustness only) --------------------------------------
+# Dated the 1st of the month; treated as known lag_days later (00:00 UTC).
+# Observed: WPU1017 43 days; the three World Bank series 51 days (one release each).
+monthly_series:
+  us_steel_mill_ppi: {lag_days: 45}
+  eu_gas_wb:         {lag_days: 55}
+  jp_lng_wb:         {lag_days: 55}
+  iron_ore_wb:       {lag_days: 55}
+
+# ---- Alignment ------------------------------------------------------------
+# Two alignments are written for every daily series:
+#   <series>__ret        "overlap": the move over the window that best matches the
+#                        producer's own return window (an observation is assigned
+#                        to the producer close nearest to its as-of time). For
+#                        contemporaneous correlation and betas (Stages 1-2).
+#   <series>__ret_known  "known": only values fixed before the producer's close.
+#                        No look-ahead. For prediction features (Stage 3).
+overlap_shift_hours: 12
+
+# A value retrieved before its as-of time (plus this buffer) was still changing
+# when it was fetched, so it is dropped as partial.
+partial_buffer_minutes: 15
+
+# ---- Weekly panel ----------------------------------------------------------
+# Weeks end on this weekday; each producer's last trading day on or before it is used.
+weekly_anchor: WED
