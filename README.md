@@ -7,7 +7,7 @@ Status (2026-11-30): the data pipeline runs daily through a pull request. No pre
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
   - `prices/shares_daily.csv`: 10 producers, daily OHLC, adj_close, volume
-  - `inputs/inputs_daily.csv`: raw material and energy series (iron ore, gas, power, ...)
+  - `inputs/inputs_daily.csv`: raw material and energy series (HRC, iron ore, gas, power, oil, coking coal, freight)
   - `products/products_daily.csv`: steel product prices (HRC, rebar, billets, slabs, pig iron). No free source yet.
   - `prices/crosscheck_alphavantage_daily.csv`: recent unadjusted closes from Alpha Vantage, last 100 trading days, for 4 verified tickers. Cross-check only, no adj_close.
   - `factors/factors_daily.csv`: exchange rates (USD/KRW, USD/JPY, EUR/USD) and regional equity indices, used as control variables. FX from the Fed H.10 release via FRED (primary) and Yahoo (cross-check)
@@ -141,6 +141,11 @@ Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region
 - **Main view.** Weekly. Daily results are included, but daily HRC is weak (see Known gaps).
 
 ## Known gaps
+- **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):
+  - `coking_coal_dce`: Dalian coking coal futures, main contract, from Sina Finance (unofficial endpoint, the one the akshare package reads), in CNY. The main contract switches on liquidity, so `build_panel.py` finds roll jumps by size alone and lists each one in `panel_quality.md` with the open-interest change that day (`coking_coal_dce_oi`). Check that list after a fetch: a real contract switch shows a large open-interest change.
+  - `met_coal_hcc`: Warrior Met Coal's dividend-adjusted share price, from 2017-04. It is a share price, so part of its correlation with steel shares is shared stock-market mood, not coal cost.
+  - `freight_bdry`: the BDRY ETF of capesize and panamax freight futures, from 2018-03. Same caveat as HCC.
+- **Oil** is EIA spot via FRED (`brent_spot`, `wti_spot`), with no contract rolls. WTI was negative on 2020-04-20; the panel drops that day (`drop_nonpositive`). FRED posts these a few days late.
 - Coking coal and scrap are named in the input plan but no free source is configured yet. Add them to `scripts/fetch/fetch_inputs.py` once a source is chosen.
 - Steel products have no free source. See `scripts/fetch/fetch_products.py`.
 - Yahoo Finance has no official API. It is an unofficial endpoint and can rate-limit or change. Transient failures are retried, and a run with more than 30% failures exits with code 3. The Alpha Vantage cross-check flags disagreements in `data/processed/crosscheck_report.csv`.

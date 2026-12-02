@@ -81,12 +81,16 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | Europe gas import price | FRED (PNGASEUUSDM) | Monthly | USD/MMBtu |
 | Japan LNG import price | FRED (PNGASJPUSDM) | Monthly | USD/MMBtu |
 | Iron ore 62% Fe spot | FRED (PIORECRUSDM) | Monthly | USD/dmt |
+| Brent and WTI crude spot | FRED (DCOILBRENTEU, DCOILWTICO; EIA) | Daily, posted a few days late | USD/bbl |
+| Coking coal, China (stand-in) | Sina Finance, DCE main contract JM0: close and open interest | Daily | CNY/t; contracts |
+| Coking coal, miner (stand-in) | Yahoo, Warrior Met Coal (HCC), adjusted close | Daily, from 2017-04 | USD |
+| Dry-bulk freight (stand-in) | Yahoo, BDRY ETF, adjusted close | Daily, from 2018-03 | USD |
 | Steel products (HRC, rebar, billets, slabs, pig iron) | None yet | n/a | n/a |
 | USD/KRW, USD/JPY, EUR/USD (primary) | FRED, Fed H.10 (DEXKOUS, DEXJPUS, DEXUSEU) | Daily, published weekly | KRW/USD, JPY/USD, USD/EUR |
 | USD/KRW, USD/JPY, EUR/USD (cross-check) | Yahoo (KRW=X, JPY=X, EURUSD=X) | Daily | Same as H.10 |
 | Regional indices | Yahoo (^GSPC, ^STOXX, ^STOXX50E, ^N225, ^KS11) | Daily | Index points, price index |
 
-Coking coal and scrap are not configured yet.
+Scrap is not configured yet. Coking coal and freight have no free benchmark; see the stand-ins above and "Known gaps and risks".
 
 ## Publication lags (monthly FRED series)
 
@@ -120,6 +124,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Inputs added: Brent and WTI spot (FRED), Dalian coking coal main contract close and open interest (Sina), Warrior Met Coal and BDRY adjusted closes (Yahoo). Panel: roll rule by size for DCE (`side: any`), `drop_nonpositive` for WTI. Stage 1 covers Brent, both coking-coal stand-ins and BDRY |
 | 2026-12-02 | Stage 1 correlations: `stage1_correlations.py`, `export_stage1_dashboard.py`, `requirements-analysis.txt`. Dashboard "Steel producers vs inputs: Stage 1 correlations" on claude.ai |
 | 2026-12-02 | Stage 0 panel: `build_panel.py`, `configs/panel.yaml`, `stationarity.py`. Panel runs in the daily refresh as report only. Monthly lags in the panel: 45 days PPI, 55 days World Bank series |
 | 2026-12-02 | `compare_fx.py` aligns each H.10 date with the next Yahoo date (Yahoo FX value dated D is the start-of-D rate). Futures and index dating checked: no shift |
@@ -157,7 +162,9 @@ Decide these first. Each one changes the model:
 
 ## Known gaps and risks
 
-- Coking coal and scrap have no configured source. Add them to `fetch_inputs.py` once a source is chosen.
+- Coking coal and freight use stand-ins, not benchmarks. Dalian coking coal (Sina, unofficial endpoint, CNY, Chinese domestic market) is a real price; Warrior Met Coal (HCC) and BDRY are traded securities, so part of their link to steel shares is general market mood. A Platts, Argus or SGX coking coal series, or the Baltic indices, would need a paid source.
+- Dalian coking coal rolls are found by size (more than 6 robust standard deviations), not by date. Check the list in `panel_quality.md` against the open-interest change after each change of rule.
+- Scrap has no configured source.
 - Steel products have no free source. `fetch_products.py` is a placeholder.
 - Japan and Korea power prices (JEPX, KPX) have no free API. The Japan LNG import price stands in for both.
 - Yahoo Finance has no official API and is unofficial. It can rate-limit or change. Failed series are logged, the rest still run, transient errors are retried, and a run with more than 30% failures exits with code 3.

@@ -56,6 +56,19 @@ daily_series:
   us_henry_hub_spot: {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7}
   eu_power_de_da:    {file: inputs,  transform: diff, asof: "13:00", tz: Europe/Berlin,    max_age_days: 4,
                       label_shift_days: -1}
+  # Oil: EIA spot assessments via FRED. WTI was negative on 2020-04-20; that day is dropped.
+  brent_spot:        {file: inputs,  transform: log,  asof: "17:00", tz: Europe/London,    max_age_days: 7}
+  wti_spot:          {file: inputs,  transform: log,  asof: "14:30", tz: America/New_York, max_age_days: 7,
+                      drop_nonpositive: true}
+  # Coking coal, two stand-ins. DCE: day session closes 15:00 Beijing; long holidays
+  # (Spring Festival, Golden Week) need a longer max age. The main contract switches on
+  # liquidity, not on a date, so rolls are found by size alone (side: any) and each one
+  # is listed in the quality report with the open-interest change that day.
+  coking_coal_dce:   {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
+                      roll: {side: any, k: 6, check_with: coking_coal_dce_oi}}
+  met_coal_hcc:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
+  # Freight: BDRY ETF (dry-bulk freight futures), NYSE Arca, from 2018-03.
+  freight_bdry:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
   # FX: Fed H.10 noon New York rates (primary). Local currency per USD.
   fx_usdkrw_h10:     {file: factors, transform: log,         asof: "12:00", tz: America/New_York, max_age_days: 7}
   fx_usdjpy_h10:     {file: factors, transform: log,         asof: "12:00", tz: America/New_York, max_age_days: 7}

@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """
 Stage 1: descriptive correlation between steel producers' returns and their
-inputs (HRC, iron ore, gas, power), by producer and region.
+inputs (HRC, iron ore, gas, power, oil, coking coal, freight), by producer and region.
+
+Coking coal and freight use stand-ins: Dalian coking coal futures (CNY, China), the
+share price of Warrior Met Coal (HCC), and the BDRY freight-futures ETF. HCC and BDRY
+are traded securities, so part of their correlation with steel shares is shared
+stock-market mood rather than cost.
 
 Reads the Stage 0 panels (run scripts/features/build_panel.py first) and writes
 data/processed/stage1/ (git-ignored, rebuilt each run):
@@ -45,6 +50,10 @@ INPUTS = {                       # panel column stem -> short label
     "henry_hub_futures": "Henry Hub gas",
     "ttf_gas_futures": "TTF gas",
     "eu_power_de_da": "DE power",
+    "brent_spot": "Brent oil",
+    "coking_coal_dce": "Coking coal (DCE)",
+    "met_coal_hcc": "Met-coal miner (HCC)",
+    "freight_bdry": "Freight (BDRY)",
 }
 REGIONS = {"US": ["NUE", "STLD", "CLF"], "EU": ["MT", "TKA.DE", "SZG.DE"],
            "JP": ["5401.T", "5411.T"], "KR": ["005490.KS", "004020.KS"]}
@@ -316,6 +325,10 @@ def main():
         return 1
     daily = pd.read_csv(files["daily"], parse_dates=["date"])
     weekly = pd.read_csv(files["weekly"], parse_dates=["date", "week_end"])
+    missing = [stem for stem in INPUTS if f"{stem}__ret" not in weekly]
+    for stem in missing:
+        print(f"WARN  {stem}: not in the panel (fetch it and rebuild the panel); skipped")
+        INPUTS.pop(stem)
     OUT.mkdir(parents=True, exist_ok=True)
 
     full = pd.concat([full_sample(weekly, "weekly"), full_sample(daily, "daily")], ignore_index=True)
