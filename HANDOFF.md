@@ -124,6 +124,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | `keep` list for roll rules (dates checked as real moves); DCE 2025-07-28 kept. Stage 1 rerun with the new inputs; dashboard updated |
 | 2026-12-02 | Inputs added: Brent and WTI spot (FRED), Dalian coking coal main contract close and open interest (Sina), Warrior Met Coal and BDRY adjusted closes (Yahoo). Panel: roll rule by size for DCE (`side: any`), `drop_nonpositive` for WTI. Stage 1 covers Brent, both coking-coal stand-ins and BDRY |
 | 2026-12-02 | Stage 1 correlations: `stage1_correlations.py`, `export_stage1_dashboard.py`, `requirements-analysis.txt`. Dashboard "Steel producers vs inputs: Stage 1 correlations" on claude.ai |
 | 2026-12-02 | Stage 0 panel: `build_panel.py`, `configs/panel.yaml`, `stationarity.py`. Panel runs in the daily refresh as report only. Monthly lags in the panel: 45 days PPI, 55 days World Bank series |
@@ -144,9 +145,13 @@ At 45 days, the three September-release series are treated as available six days
 - The market factor dominates: producers' weekly correlation with their regional index is 0.46 to 0.61.
 - Iron ore is the only input linked to every region after removing the market: market-adjusted correlation +0.06 to +0.25 by producer, +0.14 to +0.21 by region, significant for 9 of 10 producers.
 - HRC matters only in the US and EU (about +0.10 market-adjusted), and in the US it rose to about +0.26 in 2023-2026. Japan and Korea: about zero.
+- Oil, coking coal and freight (added 2026-12-02): Brent is significant for 9 of 10 producers (about +0.17 in Japan and Korea, +0.08 to +0.11 in the US and EU). Dalian coking coal is significant for 9 of 10, strongest in Korea (+0.20); it was strong in 2015-2019 (+0.14 to +0.24) and Korea still shows +0.18 in 2023-2026. Warrior Met Coal (HCC) has the largest average (+0.27 in the US, up to +0.33 for MT), but it is a share price, so part of it is shared equity mood. BDRY freight is weak (+0.06 to +0.07, significant for 2 of 10).
+- All the commodity links are positive, including oil and coking coal, which are costs. Weekly, these inputs move with steel shares as signs of demand and the industrial cycle, not as cost pressure.
 - Gas and power: near zero overall. Henry Hub gas shows about +0.10 for MT, Salzgitter and thyssenkrupp; TTF is slightly negative for thyssenkrupp (-0.09).
 - The links are unstable: the iron ore link was 0.3 to 0.45 in 2016-2019 and is near zero now; the US HRC link peaked near 0.5 in 2024-2025 and has faded.
 - Lead-lag: little sign that last week's input move predicts this week's share return (most k > 0 bars inside the ±0.08 band). US and EU steel shares show a slight, borderline tendency to move 1-3 weeks before HRC futures (+0.06 to +0.08, at the edge of the band).
+- Lead-lag for the new inputs: Dalian coking coal shows +0.13 at one week ahead for Japan (borderline); otherwise no input's previous-week move clearly leads.
+- Dalian coking coal rolls: 7 jumps removed by size (`panel_quality.md`). The -13.5% move on 2025-07-28 is kept: it was a real limit-down day (close 1100.5 yuan) after five limit-up sessions and new DCE position limits (`keep` in `configs/panel.yaml`).
 - Implication for Stage 2: model with the market factor included, allow time-varying betas, and expect small predictive power from commodity returns alone.
 
 ## Before modelling
