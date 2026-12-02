@@ -59,6 +59,9 @@ PRODUCT_FILE = RAW / "products" / "products_daily.csv"
 SERIES_COLUMNS = ["date", "series", "value", "retrieved_at"]
 SERIES_KEY = ["date", "series"]
 
+# Control variables: exchange rates and regional equity indices. Same layout as inputs.
+FACTOR_FILE = RAW / "factors" / "factors_daily.csv"
+
 # Cross-check: recent unadjusted closes from Alpha Vantage. No adj_close.
 CROSSCHECK_FILE = RAW / "prices" / "crosscheck_alphavantage_daily.csv"
 CROSSCHECK_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "volume", "retrieved_at"]
@@ -69,6 +72,7 @@ SOURCE_NOTES = {
     "prices/shares_daily.csv": "Yahoo Finance chart endpoint (unofficial, no key). Daily OHLC, adj_close and volume for 10 producers.",
     "inputs/inputs_daily.csv": "FRED CSV endpoint (no key) for PPI and gas/LNG/iron-ore series; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub; ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).",
     "products/products_daily.csv": "No free source configured yet. File holds the header only.",
+    "factors/factors_daily.csv": "FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.",
     "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",
 }
 
@@ -184,6 +188,7 @@ def write_manifest():
         ("prices/shares_daily.csv", PRICE_FILE, "ticker"),
         ("inputs/inputs_daily.csv", INPUT_FILE, "series"),
         ("products/products_daily.csv", PRODUCT_FILE, "series"),
+        ("factors/factors_daily.csv", FACTOR_FILE, "series"),
         ("prices/crosscheck_alphavantage_daily.csv", CROSSCHECK_FILE, "ticker"),
     ]
     out = [

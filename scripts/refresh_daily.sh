@@ -40,6 +40,7 @@ run_fetch() {
 run_fetch fetch_prices  python3 scripts/fetch/fetch_prices.py
 run_fetch fetch_inputs  python3 scripts/fetch/fetch_inputs.py
 run_fetch fetch_products python3 scripts/fetch/fetch_products.py
+run_fetch fetch_factors python3 scripts/fetch/fetch_factors.py
 
 python3 scripts/validate/check_data.py || fail "check_data failed (see ERROR lines above)"
 python3 scripts/features/build_features.py || fail "build_features failed"
@@ -48,6 +49,7 @@ python3 scripts/features/build_features.py || fail "build_features failed"
 set +e
 python3 scripts/fetch/fetch_crosscheck_alphavantage.py
 python3 scripts/validate/compare_sources.py
+python3 scripts/validate/compare_fx.py
 set -e
 
 if git diff --quiet -- data/raw data/MANIFEST.md && \
