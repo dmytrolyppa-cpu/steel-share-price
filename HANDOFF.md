@@ -81,6 +81,8 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | Europe gas import price | FRED (PNGASEUUSDM) | Monthly | USD/MMBtu |
 | Japan LNG import price | FRED (PNGASJPUSDM) | Monthly | USD/MMBtu |
 | Iron ore 62% Fe spot | FRED (PIORECRUSDM) | Monthly | USD/dmt |
+| HMS 80/20 ferrous scrap, CFR Turkey | Yahoo (FSF=F), CME futures | Daily, thinly traded | USD/t |
+| US iron and steel scrap PPI | FRED (WPU1012) | Monthly | Index 1982=100 |
 | Brent and WTI crude spot | FRED (DCOILBRENTEU, DCOILWTICO; EIA) | Daily, posted a few days late | USD/bbl |
 | Coking coal, China (stand-in) | Sina Finance, DCE main contract JM0: close and open interest | Daily | CNY/t; contracts |
 | Coking coal, miner (stand-in) | Yahoo, Warrior Met Coal (HCC), adjusted close | Daily, from 2017-04 | USD |
@@ -90,7 +92,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | USD/KRW, USD/JPY, EUR/USD (cross-check) | Yahoo (KRW=X, JPY=X, EURUSD=X) | Daily | Same as H.10 |
 | Regional indices | Yahoo (^GSPC, ^STOXX, ^STOXX50E, ^N225, ^KS11) | Daily | Index points, price index |
 
-Scrap is not configured yet. Coking coal and freight have no free benchmark; see the stand-ins above and "Known gaps and risks".
+Coking coal and freight have no free benchmark; see the stand-ins above and "Known gaps and risks".
 
 ## Publication lags (monthly FRED series)
 
@@ -124,6 +126,8 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | French day-ahead power now fetches; added to the panel like German power |
+| 2026-12-02 | Scrap added: CME HMS 80/20 CFR Turkey futures (Yahoo FSF=F, daily) and US iron and steel scrap PPI (FRED WPU1012, monthly, 45-day lag). Stage 1 covers the daily series |
 | 2026-12-02 | `keep` list for roll rules (dates checked as real moves); DCE 2025-07-28 kept. Stage 1 rerun with the new inputs; dashboard updated |
 | 2026-12-02 | Inputs added: Brent and WTI spot (FRED), Dalian coking coal main contract close and open interest (Sina), Warrior Met Coal and BDRY adjusted closes (Yahoo). Panel: roll rule by size for DCE (`side: any`), `drop_nonpositive` for WTI. Stage 1 covers Brent, both coking-coal stand-ins and BDRY |
 | 2026-12-02 | Stage 1 correlations: `stage1_correlations.py`, `export_stage1_dashboard.py`, `requirements-analysis.txt`. Dashboard "Steel producers vs inputs: Stage 1 correlations" on claude.ai |
@@ -169,7 +173,7 @@ Decide these first. Each one changes the model:
 
 - Coking coal and freight use stand-ins, not benchmarks. Dalian coking coal (Sina, unofficial endpoint, CNY, Chinese domestic market) is a real price; Warrior Met Coal (HCC) and BDRY are traded securities, so part of their link to steel shares is general market mood. A Platts, Argus or SGX coking coal series, or the Baltic indices, would need a paid source.
 - Dalian coking coal rolls are found by size (more than 6 robust standard deviations), not by date. Check the list in `panel_quality.md` against the open-interest change after each change of rule.
-- Scrap has no configured source.
+- Scrap: the daily series is the Turkish import benchmark, not US domestic scrap (what Nucor and Steel Dynamics buy). The US scrap PPI is monthly only. A daily US scrap price (for example, AMM or Fastmarkets shredded scrap) needs a paid source.
 - Steel products have no free source. `fetch_products.py` is a placeholder.
 - Japan and Korea power prices (JEPX, KPX) have no free API. The Japan LNG import price stands in for both.
 - Yahoo Finance has no official API and is unofficial. It can rate-limit or change. Failed series are logged, the rest still run, transient errors are retried, and a run with more than 30% failures exits with code 3.
@@ -181,6 +185,7 @@ Decide these first. Each one changes the model:
 - Dating checked 2026-12-02 with lagged correlations of daily changes: Yahoo futures (HRC, iron ore, Henry Hub vs FRED spot) and the indices line up best on the same date, so the UTC dating in `fetch_prices.py` is fine for them.
 - HRC futures are a monthly-average contract: 82% of squared daily moves are roll jumps (removed in the panel), and 34% of days are unchanged. Use weekly data for HRC, or find a second-month or spot HRC series.
 - Iron ore futures also roll at month start (99 jumps removed; 61% of squared daily moves).
+- `build_features.py` (the first, wide feature table) takes logs of the power series, which are sometimes negative, so it prints a RuntimeWarning and leaves those changes empty. The Stage 0 panel uses simple differences for power instead.
 - `fetch_entsoe` groups power by UTC date, not Central European date. Each daily mean therefore includes one or two hours of the next delivery day.
 - `fetch_entsoe` in `fetch_inputs.py` imports `datetime` locally as `_dt`. It works, but it can be simplified.
 

@@ -57,6 +57,8 @@ daily_series:
   us_henry_hub_spot: {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7}
   eu_power_de_da:    {file: inputs,  transform: diff, asof: "13:00", tz: Europe/Berlin,    max_age_days: 4,
                       label_shift_days: -1}
+  eu_power_fr_da:    {file: inputs,  transform: diff, asof: "13:00", tz: Europe/Paris,     max_age_days: 4,
+                      label_shift_days: -1}
   # Oil: EIA spot assessments via FRED. WTI was negative on 2020-04-20; that day is dropped.
   brent_spot:        {file: inputs,  transform: log,  asof: "17:00", tz: Europe/London,    max_age_days: 7}
   wti_spot:          {file: inputs,  transform: log,  asof: "14:30", tz: America/New_York, max_age_days: 7,
@@ -69,6 +71,11 @@ daily_series:
                       roll: {side: any, k: 6, check_with: coking_coal_dce_oi,
                              keep: [{date: "2025-07-28", reason: "Real limit-down day (-11%, close 1100.5) after five limit-up sessions and new DCE position limits; not a contract switch"}]}}
   met_coal_hcc:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
+  # Scrap: CME HMS 80/20 CFR Turkey futures. Thinly traded, monthly-average contract like
+  # HRC, so expect unchanged days and month-end roll jumps (same roll rule as HRC; check
+  # the list in panel_quality.md after the first fetch).
+  scrap_hms_turkey_futures: {file: inputs, transform: log, asof: "17:00", tz: America/New_York, max_age_days: 7,
+                      roll: {side: end, from: 0, to: 4, k: 5}}
   # Freight: BDRY ETF (dry-bulk freight futures), NYSE Arca, from 2018-03.
   freight_bdry:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
   # FX: Fed H.10 noon New York rates (primary). Local currency per USD.
@@ -87,6 +94,7 @@ daily_series:
 # Observed: WPU1017 43 days; the three World Bank series 51 days (one release each).
 monthly_series:
   us_steel_mill_ppi: {lag_days: 45}
+  us_scrap_ppi:      {lag_days: 45}       # same BLS release as the steel PPI
   eu_gas_wb:         {lag_days: 55}
   jp_lng_wb:         {lag_days: 55}
   iron_ore_wb:       {lag_days: 55}

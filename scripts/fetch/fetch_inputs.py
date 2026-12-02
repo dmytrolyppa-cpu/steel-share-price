@@ -62,6 +62,12 @@ SERIES = [
      "Dalian coking coal futures, main contract, open interest (Sina); for roll checks"),
     ("met_coal_hcc", "yahoo_adj", "HCC", "daily", "USD, adjusted", "US",
      "Warrior Met Coal share price, dividend-adjusted: a coking-coal proxy, not a coal price"),
+    # Scrap: CME HMS 80/20 ferrous scrap CFR Turkey futures (thinly traded; monthly-average
+    # contract like HRC), and the monthly US scrap PPI as a cross-check
+    ("scrap_hms_turkey_futures", "yahoo", "FSF=F", "daily", "USD/t", "GLOBAL",
+     "CME HMS 80/20 ferrous scrap, CFR Turkey (Platts) futures, close"),
+    ("us_scrap_ppi", "fred", "WPU1012", "monthly", "index 1982=100", "US",
+     "US PPI, iron and steel scrap"),
     # Freight: no free daily Baltic index history, so an ETF of dry-bulk freight futures
     ("freight_bdry", "yahoo_adj", "BDRY", "daily", "USD, adjusted", "GLOBAL",
      "Breakwave Dry Bulk Shipping ETF (capesize/panamax freight futures): a freight proxy"),

@@ -1,13 +1,13 @@
 # Data manifest
 
-Generated 2026-12-02T13:08:25+00:00 by `scripts/fetch/`. Do not edit by hand.
+Generated 2026-12-02T13:41:55+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 ## Files
 
 | File | Rows | Date range | Last retrieved (UTC) | SHA-256 |
 |---|---|---|---|---|
 | prices/shares_daily.csv | 47192 | 2015-01-02 to 2026-12-02 | 2026-12-02T10:49:26+00:00 | `d2ee4e4a56b0e254...` |
-| inputs/inputs_daily.csv | 38573 | 2015-01-01 to 2026-12-03 | 2026-12-02T13:00:27+00:00 | `6dcb393e4a8412d7...` |
+| inputs/inputs_daily.csv | 40420 | 2015-01-01 to 2026-12-03 | 2026-12-02T13:36:31+00:00 | `fe77ad86f17a6ef0...` |
 | products/products_daily.csv | 0 |  to  | - | `d7f5f5e5758917e8...` |
 | factors/factors_daily.csv | 33042 | 2015-01-01 to 2026-12-02 | 2026-12-02T11:57:32+00:00 | `43446cc0710077b0...` |
 | prices/crosscheck_alphavantage_daily.csv | 408 | 2026-07-09 to 2026-12-01 | 2026-12-02T10:58:41+00:00 | `fd7fc118da0d468e...` |
@@ -15,7 +15,7 @@ Generated 2026-12-02T13:08:25+00:00 by `scripts/fetch/`. Do not edit by hand.
 ## Sources
 
 - **prices/shares_daily.csv**: Yahoo Finance chart endpoint (unofficial, no key). Daily OHLC, adj_close and volume for 10 producers.
-- **inputs/inputs_daily.csv**: FRED CSV endpoint (no key) for PPI, gas/LNG/iron-ore series and Brent/WTI spot oil; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub, and adjusted closes for Warrior Met Coal (HCC, coking-coal proxy) and the BDRY freight ETF; Sina Finance for Dalian coking coal futures (main contract close and open interest); ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).
+- **inputs/inputs_daily.csv**: FRED CSV endpoint (no key) for steel and scrap PPIs, gas/LNG/iron-ore series and Brent/WTI spot oil; Yahoo Finance futures for HRC, iron ore, HMS scrap (CFR Turkey), TTF and Henry Hub, and adjusted closes for Warrior Met Coal (HCC, coking-coal proxy) and the BDRY freight ETF; Sina Finance for Dalian coking coal futures (main contract close and open interest); ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).
 - **products/products_daily.csv**: No free source configured yet. File holds the header only.
 - **factors/factors_daily.csv**: FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.
 - **prices/crosscheck_alphavantage_daily.csv**: Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.
@@ -46,14 +46,16 @@ Generated 2026-12-02T13:08:25+00:00 by `scripts/fetch/`. Do not edit by hand.
 | eu_power_de_da | 2989 | 2018-09-30 | 2026-12-03 |
 | eu_power_fr_da | 4353 | 2015-01-04 | 2026-12-03 |
 | freight_bdry | 2186 | 2018-03-22 | 2026-12-01 |
-| henry_hub_futures | 3000 | 2015-01-02 | 2026-12-02 |
+| henry_hub_futures | 3001 | 2015-01-02 | 2026-12-02 |
 | iron_ore_futures | 2995 | 2015-01-02 | 2026-12-01 |
 | iron_ore_wb | 142 | 2015-01-01 | 2026-10-01 |
 | jp_lng_wb | 142 | 2015-01-01 | 2026-10-01 |
-| met_coal_hcc | 2422 | 2017-04-13 | 2026-12-01 |
-| ttf_gas_futures | 2294 | 2017-10-23 | 2026-12-02 |
+| met_coal_hcc | 4123 | 2017-04-13 | 2026-12-01 |
+| scrap_hms_turkey_futures | 1 | 2026-11-20 | 2026-11-20 |
+| ttf_gas_futures | 2295 | 2017-10-23 | 2026-12-02 |
 | us_henry_hub_spot | 3000 | 2015-01-02 | 2026-11-24 |
-| us_hrc_futures | 2986 | 2015-01-02 | 2026-12-02 |
+| us_hrc_futures | 2987 | 2015-01-02 | 2026-12-02 |
+| us_scrap_ppi | 142 | 2015-01-01 | 2026-10-01 |
 | us_steel_mill_ppi | 142 | 2015-01-01 | 2026-10-01 |
 | wti_spot | 2971 | 2015-01-02 | 2026-11-24 |
 

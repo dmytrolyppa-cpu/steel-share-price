@@ -33,6 +33,7 @@ daily_series:
   - coking_coal_dce
   - met_coal_hcc
   - freight_bdry
+  - scrap_hms_turkey_futures
 
 # Inputs observed monthly (dated the 1st, published later)
 monthly_series:
@@ -40,6 +41,7 @@ monthly_series:
   - eu_gas_wb
   - jp_lng_wb
   - iron_ore_wb
+  - us_scrap_ppi
 
 # Log-change lookbacks for daily inputs, in trading days
 input_lookbacks: [5, 20]
