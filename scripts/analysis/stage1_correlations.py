@@ -3,9 +3,14 @@
 Stage 1: descriptive correlation between steel producers' returns and their
 inputs (HRC, iron ore, scrap, gas, power, oil, coking coal, freight), by producer and region.
 
-Coking coal and freight use stand-ins: Dalian coking coal futures (CNY, China), the
-share price of Warrior Met Coal (HCC), and the BDRY freight-futures ETF. HCC and BDRY
-are traded securities, so part of their correlation with steel shares is shared
+Monthly part (corr_monthly.csv): producer returns summed by calendar month, against the
+month-on-month log change of monthly price series (US scrap PPI, US steel PPI, World Bank
+iron ore), matched by the month the price refers to. Publication lag does not matter for
+this description; it does for prediction (configs/panel.yaml).
+
+Coking coal, scrap and freight use stand-ins: Dalian coking coal futures (CNY, China), the
+share prices of Warrior Met Coal (HCC) and Sims Ltd (scrap recycler), and the BDRY
+freight-futures ETF. HCC, Sims and BDRY are traded securities, so part of their correlation with steel shares is shared
 stock-market mood rather than cost.
 
 Reads the Stage 0 panels (run scripts/features/build_panel.py first) and writes
@@ -22,6 +27,7 @@ data/processed/stage1/ (git-ignored, rebuilt each run):
   corr_region.csv    the same averaged over the producers of each region
   corr_periods.csv   weekly raw and mkt_adj correlation by sub-period
   rolling.csv        52-week rolling raw and mkt_adj weekly correlation
+  corr_monthly.csv   monthly correlation with monthly price series (scrap PPI and others), lags -2..2
   leadlag.csv        correlation of producer return in period t with input return in
                      period t-k (k > 0: the input moved first), raw and mkt_adj,
                      weekly k = -4..4 and daily k = -5..5, with the 95% band
@@ -54,8 +60,16 @@ INPUTS = {                       # panel column stem -> short label
     "coking_coal_dce": "Coking coal (DCE)",
     "met_coal_hcc": "Met-coal miner (HCC)",
     "freight_bdry": "Freight (BDRY)",
-    "scrap_hms_turkey_futures": "Scrap (HMS Turkey)",
+    "scrap_sims": "Scrap recycler (Sims)",
 }
+# Monthly series, compared month by month by observation month (see monthly()).
+MONTHLY = {
+    "us_scrap_ppi": "US scrap PPI",
+    "us_steel_mill_ppi": "US steel PPI",
+    "iron_ore_wb": "Iron ore (World Bank)",
+}
+MONTHLY_LAGS = range(-2, 3)
+RAW_INPUTS = REPO / "data" / "raw" / "inputs" / "inputs_daily.csv"
 REGIONS = {"US": ["NUE", "STLD", "CLF"], "EU": ["MT", "TKA.DE", "SZG.DE"],
            "JP": ["5401.T", "5411.T"], "KR": ["005490.KS", "004020.KS"]}
 PERIODS = [("2015-2019", "2015-01-01", "2019-12-31"), ("2020", "2020-01-01", "2020-12-31"),
@@ -197,6 +211,46 @@ def lead_lag(panel, freq):
     return pd.DataFrame(rows)
 
 
+def monthly(daily):
+    """
+    Monthly correlation of producer returns with monthly price series, raw and after
+    removing the producer's market return, at lags k (k > 0: the price changed k months
+    before the share return). The last, unfinished month is dropped.
+    """
+    if not RAW_INPUTS.exists():
+        return pd.DataFrame()
+    raw = pd.read_csv(RAW_INPUTS)
+    raw = raw.sort_values("retrieved_at").drop_duplicates(["date", "series"], keep="last")
+    raw = raw[raw["series"].isin(MONTHLY)]
+    raw["month"] = pd.to_datetime(raw["date"]).dt.to_period("M")
+    raw["value"] = pd.to_numeric(raw["value"], errors="coerce")
+    series = {s: g.set_index("month")["value"].sort_index() for s, g in raw.groupby("series")}
+    d = daily.copy()
+    d["month"] = d["date"].dt.to_period("M")
+    last = d["month"].max()
+    rows = []
+    for t, g in d[d["month"] < last].groupby("ticker", sort=False):
+        m = g.groupby("month").agg(ret=("ret", "sum"), mkt=("mkt__ret", "sum"), n=("ret", "count"))
+        m = m[m["n"] >= 10]
+        for s, label in MONTHLY.items():
+            if s not in series:
+                continue
+            chg = np.log(series[s]).diff()
+            for k in MONTHLY_LAGS:
+                x = chg.copy()
+                x.index = x.index + k          # price of month m-k paired with return of month m
+                j = m.join(x.rename("x"), how="inner").dropna()
+                if len(j) < 24:
+                    continue
+                r = j["ret"].corr(j["x"])
+                ry, rx = residual(j["ret"].to_numpy(), j[["mkt"]].to_numpy()), residual(j["x"].to_numpy(), j[["mkt"]].to_numpy())
+                p = float(np.corrcoef(ry, rx)[0, 1])
+                lo, hi = fisher_ci(p, len(j), 1)
+                rows.append({"ticker": t, "input": label, "k": k, "n": len(j), "raw": r,
+                             "mkt_adj": p, "mkt_adj_lo": lo, "mkt_adj_hi": hi})
+    return pd.DataFrame(rows)
+
+
 # --------------------------------------------------------------------------- outputs
 
 def table(df, index, columns, values, fmt="{:+.2f}"):
@@ -208,7 +262,7 @@ def table(df, index, columns, values, fmt="{:+.2f}"):
     return [head, sep] + body
 
 
-def write_summary(full, region, per, ll, weekly):
+def write_summary(full, region, per, ll, weekly, mon=None):
     wk = full[full["freq"] == "weekly"]
     L = ["# Stage 1: correlation of steel producers with their inputs", "",
          "Generated by `scripts/analysis/stage1_correlations.py` from the Stage 0 panels.", "",
@@ -246,6 +300,16 @@ def write_summary(full, region, per, ll, weekly):
     for inp in INPUTS.values():
         L += ["", f"### {inp}", ""]
         L += table(llr[llr["input"] == inp], "region", "k", "mkt_adj")
+    if mon is not None and len(mon):
+        L += ["", "## Monthly price series (k = 0: same month), market-adjusted, by producer", "",
+              "Producer returns summed by calendar month against the month-on-month change of each "
+              "monthly price, matched by the month the price refers to. About 140 months, so a "
+              "single-producer value needs to exceed roughly ±0.17 to differ from zero.", ""]
+        L += table(mon[mon["k"] == 0], "ticker", "input", "mkt_adj")
+        mr = mon.assign(region=mon["ticker"].map(region_of)).groupby(["region", "input", "k"], sort=False)["mkt_adj"].mean().reset_index()
+        for inp in MONTHLY.values():
+            L += ["", f"### {inp}, by lag (k > 0: the price changed k months earlier), region average", ""]
+            L += table(mr[mr["input"] == inp], "region", "k", "mkt_adj")
     (OUT / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -337,15 +401,17 @@ def main():
     per = periods(weekly)
     roll = rolling(weekly)
     ll = pd.concat([lead_lag(weekly, "weekly"), lead_lag(daily, "daily")], ignore_index=True)
+    mon = monthly(daily)
 
     full.to_csv(OUT / "corr_full.csv", index=False, float_format="%.4f")
     region.to_csv(OUT / "corr_region.csv", index=False, float_format="%.4f")
     per.to_csv(OUT / "corr_periods.csv", index=False, float_format="%.4f")
     roll.to_csv(OUT / "rolling.csv", index=False, float_format="%.4f", date_format="%Y-%m-%d")
     ll.to_csv(OUT / "leadlag.csv", index=False, float_format="%.4f")
-    write_summary(full, region, per, ll, weekly)
+    mon.to_csv(OUT / "corr_monthly.csv", index=False, float_format="%.4f")
+    write_summary(full, region, per, ll, weekly, mon)
     charts(full, roll, ll)
-    print(f"wrote {OUT.relative_to(REPO)}/: corr_full, corr_region, corr_periods, rolling, leadlag, summary.md")
+    print(f"wrote {OUT.relative_to(REPO)}/: corr_full, corr_region, corr_periods, rolling, leadlag, corr_monthly, summary.md")
     return 0
 
 

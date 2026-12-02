@@ -77,6 +77,12 @@ def main():
     pr = per.groupby(["region", "input", "period"], sort=False)[["raw", "mkt_adj"]].mean().reset_index()
     write("stage1_periods_region.json", pr.round(4),
           "data/processed/stage1/corr_periods.csv, weekly, averaged over each region's producers")
+
+    if (IN / "corr_monthly.csv").exists():
+        mo = pd.read_csv(IN / "corr_monthly.csv")
+        mo.insert(1, "region", mo["ticker"].map(REGION_OF))
+        write("stage1_monthly.json", mo.round(4),
+              "data/processed/stage1/corr_monthly.csv (one row per producer, monthly series and lag)")
     return 0
 
 

@@ -159,6 +159,8 @@ def build_series(name, spec, raw, buffer):
     partial = retrieved < df["asof_utc"] + buffer
     partial_dates = df.loc[partial, "date"].dt.date.astype(str).tolist()
     df = df[~partial].reset_index(drop=True)
+    if df.empty:
+        return None, {"missing": True}          # no usable values: reported, not a crash
 
     tr = spec["transform"]
     if tr == "log":

@@ -134,10 +134,11 @@ pip install -r requirements-analysis.txt          # once, for the charts (option
 python3 scripts/analysis/stage1_correlations.py
 python3 scripts/analysis/export_stage1_dashboard.py   # only to refresh the dashboard files
 ```
-Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region.csv`, `corr_periods.csv`, `rolling.csv`, `leadlag.csv`, `summary.md` and, with matplotlib, three PNG charts.
+Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region.csv`, `corr_periods.csv`, `rolling.csv`, `leadlag.csv`, `corr_monthly.csv`, `summary.md` and, with matplotlib, three PNG charts.
 
 - **Measures.** `raw` is the Pearson correlation of returns; `spearman` the rank correlation; `mkt_adj` the partial correlation after removing the producer's regional index from both series; `mkt_fx_adj` also removes the local currency (non-USD listings only). Intervals use the Fisher transform and treat periods as independent.
 - **Alignment.** Input returns are the panel's overlap columns, so k = 0 is the same time window. In `leadlag.csv`, k > 0 means the input moved k periods before the producer.
+- **Monthly part.** Producer returns summed by calendar month against the month-on-month change of the monthly price series (US scrap PPI, US steel PPI, World Bank iron ore), matched by the month the price refers to, at lags -2 to +2 months. Publication lag does not matter for this description.
 - **Main view.** Weekly. Daily results are included, but daily HRC is weak (see Known gaps).
 
 ## Known gaps
@@ -145,7 +146,7 @@ Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region
   - `coking_coal_dce`: Dalian coking coal futures, main contract, from Sina Finance (unofficial endpoint, the one the akshare package reads), in CNY. The main contract switches on liquidity, so `build_panel.py` finds roll jumps by size alone and lists each one in `panel_quality.md` with the open-interest change that day (`coking_coal_dce_oi`). Check that list after a fetch: a real contract switch shows a large open-interest change.
   - `met_coal_hcc`: Warrior Met Coal's dividend-adjusted share price, from 2017-04. It is a share price, so part of its correlation with steel shares is shared stock-market mood, not coal cost.
   - `freight_bdry`: the BDRY ETF of capesize and panamax freight futures, from 2018-03. Same caveat as HCC.
-- **Scrap**: `scrap_hms_turkey_futures` is CME's HMS 80/20 ferrous scrap CFR Turkey futures (Yahoo `FSF=F`), the global import benchmark. It is thinly traded and a monthly-average contract, so like HRC it has many unchanged days and month-end roll jumps; prefer weekly data. `us_scrap_ppi` (FRED WPU1012, monthly, 45-day lag) is the US domestic scrap price index, closer to what US electric-arc mills pay, for robustness checks.
+- **Scrap has no free daily price with history.** `us_scrap_ppi` (FRED WPU1012) is the US iron and steel scrap price index: a real price, monthly, analysed in Stage 1's monthly part (`corr_monthly.csv`) and in the panel with a 45-day publication lag. `scrap_sims` is Sims Ltd's dividend-adjusted share price (ASX, the largest listed scrap recycler), a daily stand-in with the same caveat as HCC; it is dated in Sydney time, because the ASX opens before midnight UTC in Australian summer. `scrap_hms_turkey_futures` (Yahoo `FSF=F`, CME HMS 80/20 CFR Turkey) is fetched, but Yahoo returns only the latest day, so its history starts 2026-11; it is not in the panel.
 - **Oil** is EIA spot via FRED (`brent_spot`, `wti_spot`), with no contract rolls. WTI was negative on 2020-04-20; the panel drops that day (`drop_nonpositive`). FRED posts these a few days late.
 - Coking coal and scrap are named in the input plan but no free source is configured yet. Add them to `scripts/fetch/fetch_inputs.py` once a source is chosen.
 - Steel products have no free source. See `scripts/fetch/fetch_products.py`.
