@@ -13,6 +13,17 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 - **Stage 2:** done 2026-12-02 (`stage2_econometrics.py`, statsmodels and linearmodels). Findings below. Spot-checked against an independent numpy computation: factor betas and Newey-West errors, panel coefficients and a VAR impulse response match to four decimals.
 - **Modelling:** Stage 0 done (2026-12-02): `build_panel.py` builds aligned daily and weekly return panels with a quality report, and `stationarity.py` runs ADF/KPSS. No model code yet. The target is not yet decided (see "Before modelling").
 
+## Dashboard
+
+- "Steel producers vs inputs: Stage 1 correlations and Stage 2 regressions" on claude.ai: https://claude.ai/artifact/8bYugeKiqZpPjUfY7ScC3T
+- It shows saved result files, not live data. To refresh it after a rerun, run the two export scripts (`export_stage1_dashboard.py`, `export_stage2_dashboard.py`) and ask Claude to upload the new JSON files from `data/processed/stage1/dashboard/` and `data/processed/stage2/dashboard/`.
+
+## Working with Claude
+
+- Claude can read and write files in this folder (through the Claude desktop app) but cannot run commands on this computer. Claude writes and tests code in its own workspace, the user runs it here, and Claude reads the outputs from `data/processed/`.
+- Claude's workspace has no internet access and no statsmodels or linearmodels, so fetches and Stage 2+ code are first run on this computer.
+- Uncommitted changes stop the scheduled refresh at 23:37 (`refresh_daily.sh` needs a clean working tree). Commit through a branch and pull request; `main` is protected. Add `sleep 30` before `gh pr checks --watch`, or the merge step can be skipped because no check has started yet.
+
 ## Repo and location
 
 - GitHub: `dmytrolyppa-cpu/steel-share-price` (public)
@@ -48,6 +59,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | `scripts/analysis/stage1_correlations.py` | Stage 1: full-sample, market-adjusted, rolling 52-week, lead-lag and sub-period correlations. Writes `data/processed/stage1/` |
 | `scripts/analysis/export_stage1_dashboard.py` | Writes the Stage 1 results as JSON (with the code attached) for the Stage 1 dashboard |
 | `scripts/analysis/stage2_econometrics.py` | Stage 2: factor models (HAC), pooled panel by region, rolling betas, Granger, cointegration, VAR impulse responses. Writes `data/processed/stage2/` |
+| `scripts/analysis/export_stage2_dashboard.py` | Writes the Stage 2 results as JSON (with the code attached) for the dashboard's Stage 2 section |
 | `requirements-analysis.txt` | Optional analysis packages (matplotlib, scipy, statsmodels, linearmodels, scikit-learn, lightgbm). Not used by CI |
 | `configs/panel.yaml` | Producer closes, input as-of times, roll windows, max ages, monthly lags, weekly anchor |
 | `configs/validation.yaml` | Exceptions to the close-within-high/low rule, one entry per known bad raw row, with a reason. Currently 2 entries |
@@ -129,6 +141,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Stage 2 section added to the dashboard (`export_stage2_dashboard.py`); dashboard and working notes recorded in HANDOFF |
 | 2026-12-02 | Stage 2 run and checked; findings recorded |
 | 2026-12-02 | Stage 2 script added; analysis packages installed in `.venv` (statsmodels 0.15.0, linearmodels 7.1, scipy 1.18.1, scikit-learn 1.9.1, lightgbm 4.7.0) |
 | 2026-12-02 | Stage 1 rerun with Sims and the monthly part; dashboard shows Sims and a monthly section |

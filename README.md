@@ -28,6 +28,7 @@ Status (2026-11-30): the data pipeline runs daily through a pull request. No pre
 - `scripts/analysis/stage1_correlations.py`: Stage 1 correlations (full sample, market-adjusted, rolling, lead-lag, sub-periods)
 - `scripts/analysis/export_stage1_dashboard.py`: JSON files for the Stage 1 dashboard
 - `scripts/analysis/stage2_econometrics.py`: Stage 2 regressions, panel tests, rolling betas, Granger, cointegration, VAR
+- `scripts/analysis/export_stage2_dashboard.py`: JSON files for the dashboard's Stage 2 section
 - `requirements-analysis.txt`: optional extras for the analysis scripts (matplotlib, scipy, statsmodels, linearmodels; scikit-learn and lightgbm for Stage 3)
 - `scripts/refresh_daily.sh`: the daily refresh, run by the scheduled task
 - `.github/workflows/validate.yml`: the `check_data` check on pull requests to `main`
@@ -146,6 +147,7 @@ Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region
 ```bash
 pip install -r requirements-analysis.txt          # once
 python3 scripts/analysis/stage2_econometrics.py
+python3 scripts/analysis/export_stage2_dashboard.py   # only to refresh the dashboard files
 ```
 Outputs in `data/processed/stage2/` (git-ignored): `factor_betas.csv`, `panel_betas.csv`, `panel_equality.csv`, `rolling_betas.csv`, `granger.csv`, `cointegration.csv`, `var_irf.csv`, `summary.md`, `errors.txt` and two charts. Each analysis runs on its own: if one fails, its error is in `errors.txt` and the others still run.
 
