@@ -32,6 +32,8 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | `scripts/fetch/common.py` | Shared helpers: append-only writes with `retrieved_at`, retries with backoff for HTTP 429, 5xx and network errors, the 30% failure threshold, the manifest writer, and the `.env` loader. Sends no custom User-Agent to FRED |
 | `scripts/fetch/fetch_prices.py` | Yahoo Finance daily OHLC, adj_close and volume for 10 producers. Exit 2 if some fail, 3 if more than 30% fail |
 | `scripts/fetch/fetch_inputs.py` | FRED, Yahoo futures and ENTSO-E day-ahead power series. Same exit codes |
+| `scripts/fetch/fetch_factors.py` | FX (Fed H.10 via FRED, plus Yahoo cross-check) and regional indices (Yahoo) into `data/raw/factors/factors_daily.csv`. Yahoo bars dated in exchange time. Same exit codes |
+| `scripts/validate/compare_fx.py` | Compares Yahoo FX with H.10, flags differences over 1.5% and a one-day dating shift. Writes `data/processed/fx_crosscheck_report.csv`. Report only |
 | `scripts/fetch/fetch_products.py` | Placeholder. No free product source is configured |
 | `scripts/fetch/fetch_crosscheck_alphavantage.py` | Alpha Vantage last 100 trading days, unadjusted closes, for 4 verified tickers. Report only in the pipeline |
 | `scripts/validate/check_data.py` | Checks duplicates, bad values, price consistency, stale series, gaps and the cross-check file. Exits 1 on errors |
@@ -73,6 +75,9 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | Japan LNG import price | FRED (PNGASJPUSDM) | Monthly | USD/MMBtu |
 | Iron ore 62% Fe spot | FRED (PIORECRUSDM) | Monthly | USD/dmt |
 | Steel products (HRC, rebar, billets, slabs, pig iron) | None yet | n/a | n/a |
+| USD/KRW, USD/JPY, EUR/USD (primary) | FRED, Fed H.10 (DEXKOUS, DEXJPUS, DEXUSEU) | Daily, published weekly | KRW/USD, JPY/USD, USD/EUR |
+| USD/KRW, USD/JPY, EUR/USD (cross-check) | Yahoo (KRW=X, JPY=X, EURUSD=X) | Daily | Same as H.10 |
+| Regional indices | Yahoo (^GSPC, ^STOXX, ^STOXX50E, ^N225, ^KS11) | Daily | Index points, price index |
 
 Coking coal and scrap are not configured yet.
 
@@ -108,6 +113,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | FX (H.10 primary, Yahoo cross-check) and regional indices added: `fetch_factors.py`, `compare_fx.py`, factors file in the validator (positive values, 12-day staleness allowance for H.10), manifest and daily refresh |
 | 2026-11-30 | Yahoo fetch hardened: retries with backoff, exit 3 on more than 30% failures |
 | 2026-11-30 | Alpha Vantage cross-check added as a separate raw file, no adj_close, report only |
 | 2026-11-30 | Comparison report `compare_sources.py` added. First run: 396 overlapping closes, 0 mismatches at 0.5% |
@@ -139,6 +145,7 @@ Decide these first. Each one changes the model:
 - The model will use adj_close from Yahoo (`price_field` in `configs/features.yaml`). The cross-check does not change this.
 - The 45-day monthly publication lag is not right for the energy and iron-ore series, as above.
 - FRED's CSV endpoint stalled on custom User-Agent strings during testing. The fix sends no User-Agent to FRED. If FRED starts stalling again, check this first.
+- `fetch_prices.py` dates Yahoo bars by UTC date. That is right for the equities, but the Yahoo futures in `fetch_inputs.py` (HRC, iron ore, TTF, Henry Hub) use the same parser and have not been checked for a one-day shift. `fetch_factors.py` dates bars in exchange time instead.
 - `fetch_entsoe` in `fetch_inputs.py` imports `datetime` locally as `_dt`. It works, but it can be simplified.
 
 ## How to change things

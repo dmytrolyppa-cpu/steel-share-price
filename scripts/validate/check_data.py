@@ -6,7 +6,8 @@ Usage (from the repo root):
   python3 scripts/validate/check_data.py
 
 Errors (exit 1): wrong header, bad date or number, duplicate version, price
-inconsistency (high < low, close outside high/low, non-positive price).
+inconsistency (high < low, close outside high/low, non-positive price),
+non-positive FX rate or index level in the factors file.
 Rows listed in configs/validation.yaml are accepted for the close-outside-range
 rule only, and each one is reported as a warning. Raw files are never edited.
 Warnings (exit 0): accepted exceptions, unused exceptions, stale series, large
@@ -24,6 +25,7 @@ REPO = Path(__file__).resolve().parents[2]
 PRICES = REPO / "data" / "raw" / "prices" / "shares_daily.csv"
 INPUTS = REPO / "data" / "raw" / "inputs" / "inputs_daily.csv"
 PRODUCTS = REPO / "data" / "raw" / "products" / "products_daily.csv"
+FACTORS = REPO / "data" / "raw" / "factors" / "factors_daily.csv"
 CROSS = REPO / "data" / "raw" / "prices" / "crosscheck_alphavantage_daily.csv"
 EXCEPTIONS_FILE = REPO / "configs" / "validation.yaml"
 
@@ -31,6 +33,9 @@ PRICE_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "adj_close", 
 CROSS_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "volume", "retrieved_at"]
 SERIES_COLUMNS = ["date", "series", "value", "retrieved_at"]
 STALE_DAYS = 7          # warn if a series' last date is older than this many calendar days
+# Series published with a known delay get a longer allowance. Fed H.10 FX rates
+# come out weekly (Mondays) with the previous week's data, so up to ~10 days old is normal.
+STALE_DAYS_BY_SUFFIX = {"_h10": 12}
 MAX_GAP_DAYS = 5        # warn on calendar gaps longer than this in a ticker's history
 MISSING_SHARE = 0.05    # warn if a ticker lacks more than this share of the union of dates
 
@@ -159,7 +164,8 @@ def check_crosscheck(rows):
             err(f"crosscheck line {i} {r['ticker']} {r['date']}: negative volume")
 
 
-def check_series(rows, key_col, name):
+def check_series(rows, key_col, name, positive=False):
+    """positive=True: values must be > 0 (FX rates, index levels). Power prices can be negative, so inputs do not use it."""
     for i, r in enumerate(rows, start=2):
         try:
             parse_date(r["date"])
@@ -167,9 +173,19 @@ def check_series(rows, key_col, name):
             err(f"{name} line {i}: bad date {r['date']!r}")
             continue
         try:
-            parse_float(r["value"])
+            v = parse_float(r["value"])
         except ValueError:
             err(f"{name} line {i}: non-numeric value {r['value']!r} for {r[key_col]}")
+            continue
+        if positive and v is not None and v <= 0:
+            err(f"{name} line {i} {r[key_col]} {r['date']}: non-positive value {v}")
+
+
+def stale_limit(key):
+    for suffix, days in STALE_DAYS_BY_SUFFIX.items():
+        if key.endswith(suffix):
+            return days
+    return STALE_DAYS
 
 
 def check_freshness_and_gaps(latest, key_idx, label, today):
@@ -178,8 +194,9 @@ def check_freshness_and_gaps(latest, key_idx, label, today):
         per_key[k[key_idx]].append(parse_date(r["date"]))
     for key, dates in sorted(per_key.items()):
         last = max(dates)
-        if (today - last).days > STALE_DAYS:
-            warn(f"{label} {key}: last date {last} is more than {STALE_DAYS} days old")
+        limit = stale_limit(key)
+        if (today - last).days > limit:
+            warn(f"{label} {key}: last date {last} is more than {limit} days old")
     return per_key
 
 
@@ -221,11 +238,12 @@ def main():
         check_crosscheck(cross_rows)
         print(f"crosscheck: {len(cross_rows)} rows, {len({r['ticker'] for r in cross_rows})} tickers")
 
-    for path, label in [(INPUTS, "inputs"), (PRODUCTS, "products")]:
+    for path, label, positive in [(INPUTS, "inputs", False), (PRODUCTS, "products", False),
+                                  (FACTORS, "factors", True)]:
         rows = read(path, SERIES_COLUMNS)
         if rows:
             check_duplicates(rows, ["date", "series"], label)
-            check_series(rows, "series", label)
+            check_series(rows, "series", label, positive=positive)
             latest = latest_versions(rows, ["date", "series"])
             check_freshness_and_gaps(latest, 1, label, today)
             print(f"{label}: {len(rows)} rows, {len({r['series'] for r in rows})} series")
