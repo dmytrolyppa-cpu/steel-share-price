@@ -127,6 +127,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Stage 1 rerun with Sims and the monthly part; dashboard shows Sims and a monthly section |
 | 2026-12-02 | Scrap reworked: Yahoo has no FSF=F history, so Sims Ltd (SGM.AX, Sydney-time dating) is the daily stand-in and the US scrap PPI is analysed monthly (`corr_monthly.csv`, lags -2 to +2). FSF=F kept to accumulate history, not in the panel. `build_panel.py` skips a series with no usable rows instead of failing |
 | 2026-12-02 | French day-ahead power now fetches; added to the panel like German power |
 | 2026-12-02 | Scrap added: CME HMS 80/20 CFR Turkey futures (Yahoo FSF=F, daily) and US iron and steel scrap PPI (FRED WPU1012, monthly, 45-day lag). Stage 1 covers the daily series |
@@ -158,6 +159,7 @@ At 45 days, the three September-release series are treated as available six days
 - Lead-lag: little sign that last week's input move predicts this week's share return (most k > 0 bars inside the ±0.08 band). US and EU steel shares show a slight, borderline tendency to move 1-3 weeks before HRC futures (+0.06 to +0.08, at the edge of the band).
 - Lead-lag for the new inputs: Dalian coking coal shows +0.13 at one week ahead for Japan (borderline); otherwise no input's previous-week move clearly leads.
 - Dalian coking coal rolls: 7 jumps removed by size (`panel_quality.md`). The -13.5% move on 2025-07-28 is kept: it was a real limit-down day (close 1100.5 yuan) after five limit-up sessions and new DCE position limits (`keep` in `configs/panel.yaml`).
+- Sims Ltd (scrap recycler share price, stand-in): significant for all 10 producers, market-adjusted +0.33 US, +0.25 EU, +0.22 Korea, +0.17 Japan (highest MT +0.38). Like HCC, much of this is likely shared metals-sector equity mood, so do not read it as a scrap-cost effect. No lead: previous-week Sims moves add nothing.
 - Monthly (US scrap PPI, US steel PPI, World Bank iron ore; about 140 months): in the same month, scrap moves with steel shares only weakly (+0.02 to +0.10 by region, market-adjusted); iron ore is stronger (+0.19 to +0.23). The largest values are at k = -1: share returns line up with next month's scrap PPI change (+0.22 to +0.35) and steel PPI change. Part of this is timing (the PPI is priced around the 13th, so its change overlaps the second half of the share month), so a full one-month lead cannot be claimed from monthly data.
 - Implication for Stage 2: model with the market factor included, allow time-varying betas, and expect small predictive power from commodity returns alone.
 
