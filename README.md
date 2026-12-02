@@ -27,7 +27,8 @@ Status (2026-11-30): the data pipeline runs daily through a pull request. No pre
 - `scripts/analysis/stationarity.py`: ADF and KPSS tests on the panel
 - `scripts/analysis/stage1_correlations.py`: Stage 1 correlations (full sample, market-adjusted, rolling, lead-lag, sub-periods)
 - `scripts/analysis/export_stage1_dashboard.py`: JSON files for the Stage 1 dashboard
-- `requirements-analysis.txt`: optional extras for analysis charts (matplotlib)
+- `scripts/analysis/stage2_econometrics.py`: Stage 2 regressions, panel tests, rolling betas, Granger, cointegration, VAR
+- `requirements-analysis.txt`: optional extras for the analysis scripts (matplotlib, scipy, statsmodels, linearmodels; scikit-learn and lightgbm for Stage 3)
 - `scripts/refresh_daily.sh`: the daily refresh, run by the scheduled task
 - `.github/workflows/validate.yml`: the `check_data` check on pull requests to `main`
 - `models/`: training and prediction code (not started)
@@ -140,6 +141,20 @@ Outputs in `data/processed/stage1/` (git-ignored): `corr_full.csv`, `corr_region
 - **Alignment.** Input returns are the panel's overlap columns, so k = 0 is the same time window. In `leadlag.csv`, k > 0 means the input moved k periods before the producer.
 - **Monthly part.** Producer returns summed by calendar month against the month-on-month change of the monthly price series (US scrap PPI, US steel PPI, World Bank iron ore), matched by the month the price refers to, at lags -2 to +2 months. Publication lag does not matter for this description.
 - **Main view.** Weekly. Daily results are included, but daily HRC is weak (see Known gaps).
+
+## Stage 2: econometrics
+```bash
+pip install -r requirements-analysis.txt          # once
+python3 scripts/analysis/stage2_econometrics.py
+```
+Outputs in `data/processed/stage2/` (git-ignored): `factor_betas.csv`, `panel_betas.csv`, `panel_equality.csv`, `rolling_betas.csv`, `granger.csv`, `cointegration.csv`, `var_irf.csv`, `summary.md`, `errors.txt` and two charts. Each analysis runs on its own: if one fails, its error is in `errors.txt` and the others still run.
+
+- **Factor models** (per producer, weekly and daily): return on the regional market, local FX and the inputs, with Newey-West standard errors. `base` = market and FX; `core` adds iron ore, HRC, Brent and Dalian coking coal; `extended` adds Warrior Met Coal, Sims and BDRY (from 2018-03). Betas are elasticities.
+- **Pooled panel** (linearmodels): producer fixed effects, all slopes by region, errors clustered by week; Wald tests of equal regional betas.
+- **Rolling betas**: 104-week windows of the core model.
+- **Granger causality**: lagged input returns (strict "known" alignment) against the share's and the market's own lags, at 1 and 4 weeks, both directions, Benjamini-Hochberg adjusted.
+- **Cointegration**: Engle-Granger on weekly log levels (producer price against each input, with and without the market index, and all four together) and Johansen trace tests.
+- **VAR**: per region, [input, market, average steel return], orthogonalised impulse responses over 8 weeks with 90% bands. The ordering (input first) assumes the input is not moved by steel shares within the week.
 
 ## Known gaps
 - **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):
