@@ -113,6 +113,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | `compare_fx.py` aligns each H.10 date with the next Yahoo date (Yahoo FX value dated D is the start-of-D rate). Futures and index dating checked: no shift |
 | 2026-12-02 | FX (H.10 primary, Yahoo cross-check) and regional indices added: `fetch_factors.py`, `compare_fx.py`, factors file in the validator (positive values, 12-day staleness allowance for H.10), manifest and daily refresh |
 | 2026-11-30 | Yahoo fetch hardened: retries with backoff, exit 3 on more than 30% failures |
 | 2026-11-30 | Alpha Vantage cross-check added as a separate raw file, no adj_close, report only |
@@ -145,7 +146,8 @@ Decide these first. Each one changes the model:
 - The model will use adj_close from Yahoo (`price_field` in `configs/features.yaml`). The cross-check does not change this.
 - The 45-day monthly publication lag is not right for the energy and iron-ore series, as above.
 - FRED's CSV endpoint stalled on custom User-Agent strings during testing. The fix sends no User-Agent to FRED. If FRED starts stalling again, check this first.
-- `fetch_prices.py` dates Yahoo bars by UTC date. That is right for the equities, but the Yahoo futures in `fetch_inputs.py` (HRC, iron ore, TTF, Henry Hub) use the same parser and have not been checked for a one-day shift. `fetch_factors.py` dates bars in exchange time instead.
+- Yahoo FX dating: the value dated D is the rate at the start of D (end of the previous trading day). Measured on 2015-2026: H.10 on d matches Yahoo on the next date (daily-change correlation 0.65-0.79, against about 0.2 on the same date). Raw dates are kept; `compare_fx.py` and feature building align them. H.10 is the primary FX series.
+- Dating checked 2026-12-02 with lagged correlations of daily changes: Yahoo futures (HRC, iron ore, Henry Hub vs FRED spot) and the indices line up best on the same date, so the UTC dating in `fetch_prices.py` is fine for them.
 - `fetch_entsoe` in `fetch_inputs.py` imports `datetime` locally as `_dt`. It works, but it can be simplified.
 
 ## How to change things
