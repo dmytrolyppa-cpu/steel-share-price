@@ -10,6 +10,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 - **Gate:** `main` is protected by a ruleset (pull request required, `check_data` must pass, force pushes and deletions blocked). The repo is public, so GitHub enforces it.
 - **Scheduled refresh:** runs `scripts/refresh_daily.sh` on weekdays at 23:37 Madrid time. The script opens a PR and merges it only if `check_data` passes.
 - **Analysis:** Stage 1 done (2026-12-02): `stage1_correlations.py`. Findings below.
+- **Stage 2:** done 2026-12-02 (`stage2_econometrics.py`, statsmodels and linearmodels). Findings below. Spot-checked against an independent numpy computation: factor betas and Newey-West errors, panel coefficients and a VAR impulse response match to four decimals.
 - **Modelling:** Stage 0 done (2026-12-02): `build_panel.py` builds aligned daily and weekly return panels with a quality report, and `stationarity.py` runs ADF/KPSS. No model code yet. The target is not yet decided (see "Before modelling").
 
 ## Repo and location
@@ -46,7 +47,8 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 | `scripts/analysis/stationarity.py` | ADF and KPSS on the daily panel (numpy only). Writes `data/processed/stationarity.md` |
 | `scripts/analysis/stage1_correlations.py` | Stage 1: full-sample, market-adjusted, rolling 52-week, lead-lag and sub-period correlations. Writes `data/processed/stage1/` |
 | `scripts/analysis/export_stage1_dashboard.py` | Writes the Stage 1 results as JSON (with the code attached) for the Stage 1 dashboard |
-| `requirements-analysis.txt` | Optional: matplotlib for the Stage 1 charts. Not used by CI |
+| `scripts/analysis/stage2_econometrics.py` | Stage 2: factor models (HAC), pooled panel by region, rolling betas, Granger, cointegration, VAR impulse responses. Writes `data/processed/stage2/` |
+| `requirements-analysis.txt` | Optional analysis packages (matplotlib, scipy, statsmodels, linearmodels, scikit-learn, lightgbm). Not used by CI |
 | `configs/panel.yaml` | Producer closes, input as-of times, roll windows, max ages, monthly lags, weekly anchor |
 | `configs/validation.yaml` | Exceptions to the close-within-high/low rule, one entry per known bad raw row, with a reason. Currently 2 entries |
 | `data/raw/` | Append-only source data: prices, inputs, products, factors |
@@ -127,6 +129,8 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Stage 2 run and checked; findings recorded |
+| 2026-12-02 | Stage 2 script added; analysis packages installed in `.venv` (statsmodels 0.15.0, linearmodels 7.1, scipy 1.18.1, scikit-learn 1.9.1, lightgbm 4.7.0) |
 | 2026-12-02 | Stage 1 rerun with Sims and the monthly part; dashboard shows Sims and a monthly section |
 | 2026-12-02 | Scrap reworked: Yahoo has no FSF=F history, so Sims Ltd (SGM.AX, Sydney-time dating) is the daily stand-in and the US scrap PPI is analysed monthly (`corr_monthly.csv`, lags -2 to +2). FSF=F kept to accumulate history, not in the panel. `build_panel.py` skips a series with no usable rows instead of failing |
 | 2026-12-02 | French day-ahead power now fetches; added to the panel like German power |
@@ -162,6 +166,20 @@ At 45 days, the three September-release series are treated as available six days
 - Sims Ltd (scrap recycler share price, stand-in): significant for all 10 producers, market-adjusted +0.33 US, +0.25 EU, +0.22 Korea, +0.17 Japan (highest MT +0.38). Like HCC, much of this is likely shared metals-sector equity mood, so do not read it as a scrap-cost effect. No lead: previous-week Sims moves add nothing.
 - Monthly (US scrap PPI, US steel PPI, World Bank iron ore; about 140 months): in the same month, scrap moves with steel shares only weakly (+0.02 to +0.10 by region, market-adjusted); iron ore is stronger (+0.19 to +0.23). The largest values are at k = -1: share returns line up with next month's scrap PPI change (+0.22 to +0.35) and steel PPI change. Part of this is timing (the PPI is priced around the 13th, so its change overlaps the second half of the share month), so a full one-month lead cannot be claimed from monthly data.
 - Implication for Stage 2: model with the market factor included, allow time-varying betas, and expect small predictive power from commodity returns alone.
+
+## Stage 2 findings (2026-12-02, weekly, 2015 to 2026)
+
+- **Inputs add little beyond the market.** Market and FX explain R² 0.21-0.38 of weekly returns; adding iron ore, HRC, Brent and Dalian coking coal raises it by 0.01-0.07 (core model). The inputs are jointly significant for 9 of 10 producers (thyssenkrupp p = 0.09).
+- **Iron ore** is the broadest link: pooled betas 0.18-0.32 in every region, and the regional betas are not significantly different (p = 0.33). CLF has the largest (0.71; it mines iron ore).
+- **HRC** matters in the US and EU only (pooled beta about 0.3; about 0.1 and -0.04 in Japan and Korea; regions differ, p = 0.03). Its beta is large relative to its correlation because HRC futures move little week to week.
+- **Brent** has a small, uniform beta (about 0.06-0.08; regions equal, p = 0.97). **Dalian coking coal** is strongest in Korea (0.11) and the US (0.08); regions differ (p = 0.03).
+- **FX:** a weaker won and a weaker euro go with lower steel shares (betas -0.6 to -0.9); a weaker yen goes with higher Japanese steel shares (+0.4 to +0.6).
+- **Stand-ins (from 2018):** Sims (0.10-0.31) and Warrior Met Coal (up to 0.24) take over much of iron ore's role for US and EU producers, consistent with a shared metals-equity factor. BDRY adds nothing.
+- **Betas are unstable:** the US iron ore beta fell from about 0.9 (2017) to below zero (2025-2026); the US HRC beta rose from about -0.8 (2020) to about 0.9-1.0 (2025-2026). Japan's HRC beta peaked near 0.9 in 2021.
+- **No predictive power at weekly lags:** in Granger tests no input's past moves help predict any producer's return (0 of 10 at 1 and 4 lags, after Benjamini-Hochberg). The reverse holds for some: steel shares lead iron ore (2 of 10) and Sims (4 of 10, partly time-zone effects between US and Sydney trading).
+- **No stable long-run equilibrium:** Engle-Granger finds cointegration for at most 1 of 10 producers in any specification. Johansen finds one vector for 5 of 10 in the six-variable system, but that can sit among the market and inputs rather than the steel price, so it is not evidence of a steel-price equilibrium.
+- **VAR:** a one-standard-deviation input shock moves the regional steel return by about 0.3-1.5% cumulatively over 8 weeks, almost all of it in the same week (for US iron ore, 1.41% on impact of 1.49%). With the input ordered first, these responses include the part that runs through the market (Brent is correlated 0.33 with the market), so they are total effects, not market-adjusted ones.
+- **Implications for Stage 3:** last week's commodity moves alone should not be expected to forecast returns. Candidates worth testing are time-varying exposures, the market and FX, and slower signals (monthly PPI changes, where steel shares appear to lead). Any model must beat a zero-return baseline out of sample.
 
 ## Before modelling
 
