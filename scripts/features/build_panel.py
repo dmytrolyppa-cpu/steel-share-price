@@ -88,6 +88,8 @@ def detect_rolls(dates, ret, spec):
     nonzero_abs = ret.where(ret != 0).abs()
     scale = nonzero_abs.rolling(250, min_periods=60).median().shift(1) * 1.4826
     big = ret.abs() > spec["k"] * scale
+    keep = pd.to_datetime([str(x["date"]) for x in spec.get("keep") or []])
+    big &= ~pd.DatetimeIndex(dates).isin(keep)          # checked real moves, never removed
     if spec["side"] == "any":
         return big
     pos = bday_position(dates, spec["side"])

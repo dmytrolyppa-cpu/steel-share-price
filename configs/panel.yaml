@@ -43,6 +43,7 @@ max_gap_days: 6
 # roll jump when it falls in the window (business days before month end, or after
 # month start) and exceeds k times the robust scale of the series' non-zero moves
 # over the previous 250 observations. Roll jumps are removed from the adjusted level.
+# keep: dates checked by hand as real moves, never removed as rolls; give each a reason.
 # max_age_days: an aligned value older than this at the producer's close is missing.
 daily_series:
   us_hrc_futures:    {file: inputs,  transform: log,  asof: "17:00", tz: America/New_York, max_age_days: 7,
@@ -65,7 +66,8 @@ daily_series:
   # liquidity, not on a date, so rolls are found by size alone (side: any) and each one
   # is listed in the quality report with the open-interest change that day.
   coking_coal_dce:   {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
-                      roll: {side: any, k: 6, check_with: coking_coal_dce_oi}}
+                      roll: {side: any, k: 6, check_with: coking_coal_dce_oi,
+                             keep: [{date: "2025-07-28", reason: "Real limit-down day (-11%, close 1100.5) after five limit-up sessions and new DCE position limits; not a contract switch"}]}}
   met_coal_hcc:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
   # Freight: BDRY ETF (dry-bulk freight futures), NYSE Arca, from 2018-03.
   freight_bdry:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
