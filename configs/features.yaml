@@ -34,6 +34,10 @@ daily_series:
   - met_coal_hcc
   - freight_bdry
   - scrap_sims
+  - cn_hrc_shfe
+  - cn_rebar_shfe
+  - iron_ore_dce
+  - coke_dce
 
 # Inputs observed monthly (dated the 1st, published later)
 monthly_series:
@@ -42,6 +46,8 @@ monthly_series:
   - jp_lng_wb
   - iron_ore_wb
   - us_scrap_ppi
+  - us_steel_capu
+  - us_steel_ip
 
 # Log-change lookbacks for daily inputs, in trading days
 input_lookbacks: [5, 20]
