@@ -39,6 +39,7 @@ FILINGS_COLUMNS = ["date", "ticker", "cik", "accn", "form", "items", "report_dat
                    "primary_document", "primary_doc_description", "retrieved_at"]
 FILINGS_KEY = ["ticker", "accn"]
 CONSENSUS = REPO / "data" / "raw" / "consensus" / "consensus_yahoo.csv"
+CONSENSUS_AV = REPO / "data" / "raw" / "consensus" / "consensus_alphavantage.csv"
 CONSENSUS_COLUMNS = ["date", "ticker", "module", "period", "end_date", "field", "value", "retrieved_at"]
 CONSENSUS_KEY = ["ticker", "module", "period", "end_date", "field"]
 CONSENSUS_TEXT_FIELDS = {"recommendationKey", "financialCurrency"}
@@ -174,7 +175,7 @@ def check_filings(rows):
         err(f"edgar filings: {bad} bad rows in total")
 
 
-def check_consensus(rows):
+def check_consensus(rows, name="consensus"):
     """Consensus snapshots: dates parse; value is a number, an ISO date (earnings dates) or allowed text."""
     bad = 0
     for r in rows:
@@ -193,9 +194,9 @@ def check_consensus(rows):
         except (ValueError, KeyError):
             bad += 1
             if bad <= 5:
-                err(f"consensus: bad row {dict((k, r.get(k)) for k in ['date', 'ticker', 'field', 'value'])}")
+                err(f"{name}: bad row {dict((k, r.get(k)) for k in ['date', 'ticker', 'field', 'value'])}")
     if bad > 5:
-        err(f"consensus: {bad} bad rows in total")
+        err(f"{name}: {bad} bad rows in total")
 
 
 def check_prices(rows):
@@ -350,12 +351,14 @@ def main():
             check_filings(rows)
             print(f"edgar filings: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
 
-    if CONSENSUS.exists():              # optional: created by fetch_consensus.py
-        rows = read(CONSENSUS, CONSENSUS_COLUMNS)
+    for path, label in [(CONSENSUS, "consensus yahoo"), (CONSENSUS_AV, "consensus alphavantage")]:
+        if not path.exists():           # optional: created by fetch_consensus.py
+            continue
+        rows = read(path, CONSENSUS_COLUMNS)
         if rows:
-            check_duplicates(rows, CONSENSUS_KEY, "consensus")
-            check_consensus(rows)
-            print(f"consensus: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
+            check_duplicates(rows, CONSENSUS_KEY, label)
+            check_consensus(rows, label)
+            print(f"{label}: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
 
     for msg in accepted:
         warn(msg)

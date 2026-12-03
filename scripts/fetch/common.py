@@ -82,6 +82,7 @@ EDINET_FILE = RAW / "fundamentals" / "edinet_facts.csv"
 # Analyst consensus snapshots (Yahoo): a row is stored when a value changes; "date" is the
 # UTC date it was first seen with that value.
 CONSENSUS_FILE = RAW / "consensus" / "consensus_yahoo.csv"
+CONSENSUS_AV_FILE = RAW / "consensus" / "consensus_alphavantage.csv"   # same layout
 CONSENSUS_COLUMNS = ["date", "ticker", "module", "period", "end_date", "field", "value", "retrieved_at"]
 CONSENSUS_KEY = ["ticker", "module", "period", "end_date", "field"]
 EDINET_COLUMNS = ["date", "ticker", "doc_id", "doc_type", "doc_type_code", "period_start", "period_end",
@@ -98,6 +99,7 @@ SOURCE_NOTES = {
     "fundamentals/edgar_filings.csv": "SEC EDGAR submissions API (no key; needs SEC_USER_AGENT). Filing list for NUE, STLD, CLF and MT: 8-K (with item numbers; Item 2.02 = results release), 6-K, 10-Q, 10-K and 20-F, with filing date and acceptance time; date = filing date.",
     "fundamentals/edinet_facts.csv": "Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.",
     "consensus/consensus_yahoo.csv": "Yahoo Finance quoteSummary (unofficial; session cookie and crumb, no key). Analyst consensus for the 10 producers: EPS and revenue estimates by period, EPS trend and revisions, price targets and recommendations, next earnings date. Stored when a value changes; date = first day seen.",
+    "consensus/consensus_alphavantage.csv": "Alpha Vantage EARNINGS_ESTIMATES and the analyst fields of OVERVIEW (free key, needs ALPHAVANTAGE_API_KEY) for NUE, STLD, CLF and MT. Same layout as the Yahoo file; stored when a value changes.",
     "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",
 }
 
@@ -224,6 +226,7 @@ def write_manifest():
         ("fundamentals/edgar_filings.csv", EDGAR_FILINGS_FILE, "ticker"),
         ("fundamentals/edinet_facts.csv", EDINET_FILE, "ticker"),
         ("consensus/consensus_yahoo.csv", CONSENSUS_FILE, "ticker"),
+        ("consensus/consensus_alphavantage.csv", CONSENSUS_AV_FILE, "ticker"),
     ]
     out = [
         "# Data manifest",

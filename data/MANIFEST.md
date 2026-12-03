@@ -1,6 +1,6 @@
 # Data manifest
 
-Generated 2026-12-03T16:07:56+00:00 by `scripts/fetch/`. Do not edit by hand.
+Generated 2026-12-03T16:25:26+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 ## Files
 
@@ -15,6 +15,7 @@ Generated 2026-12-03T16:07:56+00:00 by `scripts/fetch/`. Do not edit by hand.
 | fundamentals/edgar_filings.csv | 2595 | 1994-03-24 to 2026-12-03 | 2026-12-03T15:42:29+00:00 | `eeec4adf608eec01...` |
 | fundamentals/edinet_facts.csv | 12092 | 2017-02-03 to 2026-11-09 | 2026-12-03T13:57:01+00:00 | `a846d39224dd69fb...` |
 | consensus/consensus_yahoo.csv | not created | | | |
+| consensus/consensus_alphavantage.csv | 2554 | 2026-12-03 to 2026-12-03 | 2026-12-03T16:23:50+00:00 | `ed59f8b1b886a66d...` |
 
 ## Sources
 
@@ -26,6 +27,7 @@ Generated 2026-12-03T16:07:56+00:00 by `scripts/fetch/`. Do not edit by hand.
 - **fundamentals/edgar_filings.csv**: SEC EDGAR submissions API (no key; needs SEC_USER_AGENT). Filing list for NUE, STLD, CLF and MT: 8-K (with item numbers; Item 2.02 = results release), 6-K, 10-Q, 10-K and 20-F, with filing date and acceptance time; date = filing date.
 - **fundamentals/edinet_facts.csv**: Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.
 - **consensus/consensus_yahoo.csv**: Yahoo Finance quoteSummary (unofficial; session cookie and crumb, no key). Analyst consensus for the 10 producers: EPS and revenue estimates by period, EPS trend and revisions, price targets and recommendations, next earnings date. Stored when a value changes; date = first day seen.
+- **consensus/consensus_alphavantage.csv**: Alpha Vantage EARNINGS_ESTIMATES and the analyst fields of OVERVIEW (free key, needs ALPHAVANTAGE_API_KEY) for NUE, STLD, CLF and MT. Same layout as the Yahoo file; stored when a value changes.
 - **prices/crosscheck_alphavantage_daily.csv**: Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.
 
 ## Coverage: prices/shares_daily.csv
@@ -131,3 +133,12 @@ Generated 2026-12-03T16:07:56+00:00 by `scripts/fetch/`. Do not edit by hand.
 |---|---|---|---|
 | 5401.T | 6004 | 2017-02-09 | 2026-11-09 |
 | 5411.T | 6088 | 2017-02-03 | 2026-11-06 |
+
+## Coverage: consensus/consensus_alphavantage.csv
+
+| ticker | Rows | First | Last |
+|---|---|---|---|
+| CLF | 631 | 2026-12-03 | 2026-12-03 |
+| MT | 661 | 2026-12-03 | 2026-12-03 |
+| NUE | 631 | 2026-12-03 | 2026-12-03 |
+| STLD | 631 | 2026-12-03 | 2026-12-03 |
