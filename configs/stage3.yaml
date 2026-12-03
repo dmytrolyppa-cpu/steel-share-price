@@ -12,7 +12,12 @@ targets:
 # --holdout and the models listed in final_models (chosen from the development results).
 dev:     {start: "2020-01", end: "2024-12"}
 holdout: {start: "2025-01"}
-final_models: []          # e.g. [{tier: all, target: y_excess_h1, set: F2, model: ridge}]
+# Chosen 2026-12-03 from the development results, by a rule stated before the holdout: the average
+# models only (least prone to overfitting); F3 avg = best average on R-squared and best long/flat,
+# F2 avg = best long/short. Baselines and the HRC benchmark are always evaluated too.
+final_models:
+  - {tier: all, target: y_excess_h1, set: F3, model: avg}
+  - {tier: all, target: y_excess_h1, set: F2, model: avg}
 
 min_train_months: 36      # months with a usable target before the first forecast
 tune:
