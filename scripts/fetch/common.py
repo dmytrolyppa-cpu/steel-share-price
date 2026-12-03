@@ -79,6 +79,11 @@ EDGAR_FILINGS_COLUMNS = ["date", "ticker", "cik", "accn", "form", "items", "repo
                          "primary_document", "primary_doc_description", "retrieved_at"]
 EDGAR_FILINGS_KEY = ["ticker", "accn"]
 EDINET_FILE = RAW / "fundamentals" / "edinet_facts.csv"
+# Analyst consensus snapshots (Yahoo): a row is stored when a value changes; "date" is the
+# UTC date it was first seen with that value.
+CONSENSUS_FILE = RAW / "consensus" / "consensus_yahoo.csv"
+CONSENSUS_COLUMNS = ["date", "ticker", "module", "period", "end_date", "field", "value", "retrieved_at"]
+CONSENSUS_KEY = ["ticker", "module", "period", "end_date", "field"]
 EDINET_COLUMNS = ["date", "ticker", "doc_id", "doc_type", "doc_type_code", "period_start", "period_end",
                   "submit_datetime", "element", "context", "unit", "value", "item_name", "retrieved_at"]
 EDINET_KEY = ["ticker", "doc_id", "element", "context", "unit"]
@@ -92,6 +97,7 @@ SOURCE_NOTES = {
     "fundamentals/edgar_facts.csv": "SEC EDGAR XBRL company facts API (no key; needs SEC_USER_AGENT with a contact). Selected us-gaap, ifrs-full and dei facts for NUE, STLD, CLF and MT as filed in 10-K, 10-Q, 20-F and 6-K reports; date = filing date.",
     "fundamentals/edgar_filings.csv": "SEC EDGAR submissions API (no key; needs SEC_USER_AGENT). Filing list for NUE, STLD, CLF and MT: 8-K (with item numbers; Item 2.02 = results release), 6-K, 10-Q, 10-K and 20-F, with filing date and acceptance time; date = filing date.",
     "fundamentals/edinet_facts.csv": "Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.",
+    "consensus/consensus_yahoo.csv": "Yahoo Finance quoteSummary (unofficial; session cookie and crumb, no key). Analyst consensus for the 10 producers: EPS and revenue estimates by period, EPS trend and revisions, price targets and recommendations, next earnings date. Stored when a value changes; date = first day seen.",
     "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",
 }
 
@@ -136,14 +142,17 @@ def now_utc():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
 
-def append_rows(path, columns, key, rows, retrieved_at):
+def append_rows(path, columns, key, rows, retrieved_at, ignore=()):
     """
     Append rows that are new or changed since their latest stored version.
 
     rows: iterable of dicts that hold every column except retrieved_at.
+    ignore: columns stored but not compared (for example the snapshot date of a value that
+    is saved only when it changes).
     Returns the number of rows appended.
     """
     value_cols = [c for c in columns if c not in key and c != "retrieved_at"]
+    compare_cols = [c for c in value_cols if c not in ignore]
 
     latest = {}
     if path.exists():
@@ -159,7 +168,7 @@ def append_rows(path, columns, key, rows, retrieved_at):
         k = tuple(str(r[c]) for c in key)
         vals = {c: ("" if r.get(c) is None else str(r[c])) for c in value_cols}
         prev = latest.get(k)
-        if prev is not None and all(prev[c] == vals[c] for c in value_cols):
+        if prev is not None and all(prev[c] == vals[c] for c in compare_cols):
             continue
         out = {**vals, **{c: str(r[c]) for c in key}, "retrieved_at": retrieved_at}
         to_write.append(out)
@@ -214,6 +223,7 @@ def write_manifest():
         ("fundamentals/edgar_facts.csv", EDGAR_FILE, "ticker"),
         ("fundamentals/edgar_filings.csv", EDGAR_FILINGS_FILE, "ticker"),
         ("fundamentals/edinet_facts.csv", EDINET_FILE, "ticker"),
+        ("consensus/consensus_yahoo.csv", CONSENSUS_FILE, "ticker"),
     ]
     out = [
         "# Data manifest",
