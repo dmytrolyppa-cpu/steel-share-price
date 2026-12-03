@@ -1,0 +1,53 @@
+# Settings for scripts/analysis/stage3_models.py (Stage 3: predictive models, monthly).
+# Features come from data/processed/stage3/monthly_features.csv (build_monthly_features.py).
+# Decisions of 2026-12-03: holdout kept untouched; two tiers; 1-month target primary,
+# 3-month secondary; linear models plus constrained trees and their average.
+
+targets:
+  y_excess_h1: {horizon: 1, primary: true}    # next month, minus beta x regional market
+  y_raw_h1:    {horizon: 1}
+  y_excess_h3: {horizon: 3}
+
+# Development period (forecast months). The holdout is run once, at the end, with
+# --holdout and the models listed in final_models (chosen from the development results).
+dev:     {start: "2020-01", end: "2024-12"}
+holdout: {start: "2025-01"}
+final_models: []          # e.g. [{tier: all, target: y_excess_h1, set: F2, model: ridge}]
+
+min_train_months: 36      # months with a usable target before the first forecast
+tune:
+  every_months: 12        # hyperparameters re-chosen in the first forecast month and every 12 months
+  validation_months: 24   # last months of the training window used to choose them
+winsor: 0.01              # features clipped at the training window's 1st and 99th percentiles
+
+# Nested feature sets: each set adds to the one before (F1 = F0 + F1 features, ...).
+feature_sets:
+  F0: [mkt_ret1, fx_ret1]
+  F1: [ret1, mom12_1, vol3]
+  F2: [cn_hrc_ret1, cn_hrc_ret3, cn_rebar_ret1, ore_dce_ret1, coke_dce_ret1, us_hrc_ret1, ore_cme_ret1,
+       cn_margin_hrc_dev12, cn_margin_hrc_chg3, cn_margin_rebar_dev12, cn_margin_rebar_chg3,
+       us_hrc_ore_spread_dev12, us_hrc_ore_spread_chg3, us_eaf_dev12, us_eaf_chg3]
+  F3: [vix_level, vix_chg1, baa_10y_level, baa_10y_chg1, term_10y2y_level, term_10y2y_chg1]
+  # fcf_yield and earnings_change_yoy are left out: gaps in the fundamentals panel before 2019
+  # (NUE and STLD cash flow, CLF and MT year-ago earnings) left only 13 complete training months
+  # before 2020 with them, against 37 without. A coverage choice, made before any results.
+  F4: [b2m, ebitda_ev, earnings_yield, netdebt_ev, days_since_report]
+
+# Each tier is compared on one common sample: rows where its largest set is complete.
+tiers:
+  all:          {producers: all, sets: [F0, F1, F2, F3]}
+  fundamentals: {producers: [NUE, STLD, CLF, MT, 5401.T, 5411.T], sets: [F3, F4]}
+
+benchmark: cn_hrc_ret1    # the Stage 2b lead alone: pooled OLS with an intercept
+
+models:
+  ridge: {alpha: [1, 3, 10, 30, 100, 300, 1000]}
+  enet:  {alpha: [0.0003, 0.001, 0.003, 0.01, 0.03], l1_ratio: [0.2, 0.5, 0.8]}
+  rf:    {max_depth: [2, 3], n_estimators: 200, min_samples_leaf: 30, max_features: 0.5}
+  lgbm:  {n_estimators: [100, 300], learning_rate: 0.03, max_depth: 2, num_leaves: 4,
+          min_child_samples: 30, subsample: 0.8, colsample_bytree: 0.8, reg_lambda: 1.0}
+  # avg: mean of the models above that ran (LightGBM is skipped if not installed)
+
+portfolio:
+  top_n: 3                # long the 3 highest forecasts, short the 3 lowest (beta-hedged returns)
+  costs_bps: [0, 10, 25]  # per side, on turnover
