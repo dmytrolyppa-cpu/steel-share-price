@@ -2,7 +2,7 @@
 
 As of 2026-12-03.
 
-The pipeline fetches free market data for ten steel producers and their inputs, stores it append-only in the GitHub repo, and refreshes it on weekdays through a pull request. Stage 3 (monthly predictive models) is in development; the holdout has not been run.
+The pipeline fetches free market data for ten steel producers and their inputs, stores it append-only in the GitHub repo, and refreshes it on weekdays through a pull request. Stage 3 (monthly predictive models) is done: no model beats the simple baselines, and only the one-month Chinese HRC lead holds out of sample.
 
 ## Status (2026-11-30)
 
@@ -11,7 +11,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 - **Scheduled refresh:** runs `scripts/refresh_daily.sh` on weekdays at 23:37 Madrid time. The script opens a PR and merges it only if `check_data` passes.
 - **Analysis:** Stage 1 done (2026-12-02): `stage1_correlations.py`. Findings below.
 - **Stage 2:** done 2026-12-02 (`stage2_econometrics.py`, statsmodels and linearmodels). Findings below. Spot-checked against an independent numpy computation: factor betas and Newey-West errors, panel coefficients and a VAR impulse response match to four decimals.
-- **Modelling:** Stage 0 done (2026-12-02): `build_panel.py` builds aligned daily and weekly return panels with a quality report, and `stationarity.py` runs ADF/KPSS. Stage 3 (predictive models) resumed 2026-12-03 at a monthly horizon: `build_monthly_features.py` and `stage3_models.py`; development run done (no model beats zero for excess returns or the HRC lead for raw returns; findings below); holdout (2025-01 on) to be run once for the two models in `final_models`.
+- **Modelling:** Stage 0 done (2026-12-02): `build_panel.py` builds aligned daily and weekly return panels with a quality report, and `stationarity.py` runs ADF/KPSS. Stage 3 (predictive models) resumed 2026-12-03 at a monthly horizon: `build_monthly_features.py` and `stage3_models.py`; development run and the one-off holdout (2025-01 to 2026-10) done: both chosen models failed the holdout; the HRC lead on raw returns kept its sign (findings below).
 - **Fundamentals (roadmap step 2, done for the US, ArcelorMittal and Japan, 2026-12-03):** fetchers for SEC EDGAR (NUE, STLD, CLF, MT) and EDINET (Nippon Steel, JFE) store facts as filed, dated by filing date, in `data/raw/fundamentals/`. `build_fundamentals.py` builds the point-in-time panel (periods, trailing twelve months, daily valuation ratios) for all six companies; Japanese IFRS debt and JFE capex are mapped to company extension elements. Fiscal 2024 revenue, net income and equity match the companies' published figures (checked against JFE's and Steel Dynamics' reports; the others agree with their reported totals). Korea waits for an OpenDART key. Dashboard section added (`export_fundamentals_dashboard.py`).
 - **Margins and earnings (roadmap step 3, US done 2026-12-03; MT and Japan next):** `fetch_filings_edgar.py` (release dates from 8-K Item 2.02) and `margins_earnings.py`. Spread-implied earnings beat naive forecasts clearly out of sample, but they do not predict returns after results: the market already prices them. Findings below.
 - **Consensus tests (step 3, second part, done 2026-12-03 for the US):** `consensus_tests.py`. Analysts do not lag HRC and there is no drift after consensus surprises. Findings below.
@@ -27,7 +27,7 @@ Stage 2 showed that weekly input moves are priced within the week, so a faster p
 3. **Margins and earnings (middle step; US done 2026-12-03, see findings).** Model each producer's reported margins and earnings from input prices and spreads (inputs -> spread -> earnings), before asking about share prices. Then test whether the market absorbs spread-implied earnings with a delay, for example whether the gap between spread-implied and reported earnings predicts returns after results. Needs step 2; can start with the three US producers from EDGAR.
 4. **Market risk indicators** as regime controls: VIX, high-yield credit spread, term spread (FRED). Added 2026-12-03 (plus the Baa spread).
 5. **Start saving consensus-estimate snapshots** (Yahoo, current consensus only, no history) so that a revision history builds up, as for the CME Turkish scrap futures. Started 2026-12-03 (`fetch_consensus.py`, daily in the refresh).
-6. **Revisit Stage 3** (predictive models) with the new features, at a monthly horizon. Started 2026-12-03 (design below).
+6. **Revisit Stage 3** (predictive models) with the new features, at a monthly horizon. Done 2026-12-03 (design and findings below).
 
 Deferred: a full hand-built DCF, news text (GDELT), earnings-call transcripts, analyst revision history (paid).
 
@@ -191,6 +191,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-03 | Stage 3 holdout run once (2025-01 to 2026-10) and recorded |
 | 2026-12-03 | Stage 3 development findings recorded; `final_models` set (F3 avg and F2 avg, primary target) for the one-off holdout |
 | 2026-12-03 | Stage 3 resumed (monthly): `build_monthly_features.py`, `stage3_models.py`, `configs/stage3.yaml`; design recorded |
 | 2026-12-03 | `consensus_tests.py` and findings; `fetch_consensus.py` defaults to Alpha Vantage EARNINGS_ESTIMATES only (Yahoo with `--source yahoo`; OVERVIEW dropped, premium) |
@@ -298,6 +299,12 @@ At 45 days, the three September-release series are treated as available six days
 - **Portfolios (10 bps per side; equal-weight buy and hold Sharpe 0.27, drawdown -41%):** long/flat on the F3 average model Sharpe 0.74 (drawdown -9%, in the market 24% of months); long/flat on the HRC benchmark 0.54 (drawdown -7%, 12% of months); long/short top 3 vs bottom 3 on the F2 average model 0.36 (turnover 2.3 a month); most other variants are near zero or negative. These are the best of about 20 variants each, so selection inflates them.
 - **Reading.** Monthly returns of the steel producers are close to unpredictable with free data beyond the one-month Chinese HRC lead, which works as a market-timing signal (raw returns, long/flat), not as a cross-sectional one. Adding more features and flexible models makes forecasts worse, not better (LightGBM worst), as expected with about 1,400 producer-months.
 - **Holdout plan.** `final_models`: F3 avg and F2 avg on the primary target, chosen by a rule stated before the holdout (average models only; best R-squared and long/flat, best long/short), plus the baselines and the HRC benchmark. Holdout 2025-01 to 2026-10 (22 months): it can show whether signs hold or fail clearly; a Sharpe ratio over 22 months has a standard error of about 0.75, so it cannot prove an edge.
+
+## Stage 3 holdout (run once, 2026-12-03; forecasts 2025-01 to 2026-10, 22 months, 220 producer-months)
+
+- **Both chosen models failed.** Primary target (excess return, 1 month): F3 average R-squared against zero -3.7%, F2 average -4.4% (zero 0.0%, historical mean -2.2%, HRC benchmark -0.6%); their rank correlations across producers turned negative (-0.10 and -0.13); Clark-West p 0.93 and 0.94. Long/short top 3 vs bottom 3 at 10 bps: Sharpe -0.98 (F3) and -1.27 (F2), drawdowns -87% and -88% (sums of monthly returns). Long/flat: -0.26 and -0.44.
+- **The HRC lead held its sign.** On raw returns (the Stage 2b form, a fixed rule, evaluated after the run as the pre-registered benchmark; same expanding OLS as the script, which it reproduces to 1e-7 on the excess target): R-squared +2.2% against zero, Clark-West t 1.54 (p 0.06); a one-standard-deviation HRC month goes with +1.9% the next month (Stage 2b: +2.5%). Its long/flat rule at 10 bps: Sharpe 0.46, drawdown -5%, in the market 12% of months, against equal-weight buy and hold Sharpe 0.84 (+28% a year, drawdown -21%) in a rising market.
+- **Conclusion of Stage 3.** With free data, monthly returns of the ten steel producers are not predictable beyond the one-month Chinese HRC lead. The development period's portfolio results for the flexible models were selection noise, as the holdout shows. The HRC lead is a market-timing signal that lowers risk (it stays out of most months) rather than one that beat a strong buy-and-hold period. The holdout is now used; any later model needs new data to be tested on (for example months after 2026-10, or point-in-time consensus revisions once snapshots accumulate).
 
 ## Before modelling
 

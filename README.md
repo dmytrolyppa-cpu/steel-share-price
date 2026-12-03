@@ -2,7 +2,7 @@
 
 Predicts share prices of steel producers.
 
-Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is done: one robust lead, Chinese HRC over a month. Stage 3 (monthly predictive models) is in development; its holdout has not been run. See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
+Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is done: one robust lead, Chinese HRC over a month. Stage 3 (monthly predictive models) is done: no model beats the simple baselines out of sample; only the one-month Chinese HRC lead holds (HANDOFF, "Stage 3 holdout"). See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
 
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
@@ -230,7 +230,7 @@ Writes `consensus_quarters.csv`, `consensus_tests.csv` and `consensus_summary.md
 pip install -r requirements-analysis.txt                 # scikit-learn; lightgbm optional
 python3 scripts/features/build_monthly_features.py       # after build_panel.py and build_fundamentals.py
 python3 scripts/analysis/stage3_models.py                # development period (about 10-15 minutes)
-python3 scripts/analysis/stage3_models.py --holdout      # once, after choosing final_models in configs/stage3.yaml
+python3 scripts/analysis/stage3_models.py --holdout      # once, after choosing final_models (run 2026-12-03; the holdout is now used)
 ```
 Outputs in `data/processed/stage3/` (git-ignored): `monthly_features.csv`, `features_quality.md`, and per run (`dev` or `holdout`) `predictions_`, `metrics_`, `portfolio_`, `portfolio_stats_`, `importance_`, `tuning_` and `summary_<run>.md`, plus `errors.txt`. Design and settings: `configs/stage3.yaml` and HANDOFF ("Stage 3 design").
 
