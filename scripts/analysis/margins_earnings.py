@@ -24,8 +24,9 @@ window (lowest in-sample mean absolute residual).
 
 No look-ahead. A forecast made on date d is fitted only on quarters whose results were
 public by d: the results date is the earnings release (the first 8-K under Item 2.02
-filed after the period end, from data/raw/fundamentals/edgar_filings.csv) or, if there is
-none, the 10-Q/10-K filing date. Values are as first reported.
+filed after the period end, from data/raw/fundamentals/edgar_filings.csv; releases EDGAR
+tags otherwise are listed in release_overrides in the config) or, if there is none, the
+10-Q/10-K filing date. Values are as first reported.
 
 Earnings test. Two forecast dates per quarter: the period end (all of the quarter's
 prices known) and the previous quarter's release (about a month into the quarter, what
@@ -218,15 +219,27 @@ def release_dates(tickers, window_days):
     if not path.exists():
         return None
     f = latest(path, ["ticker", "accn"])
+    all_8k = f[f.form == "8-K"].copy()
+    all_8k["date"] = pd.to_datetime(all_8k.date)
     f = f[(f.form == "8-K") & f["items"].fillna("").str.split(",").apply(lambda x: "2.02" in [i.strip() for i in x])]
     f = f[f.ticker.isin(tickers)].copy()
     f["date"] = pd.to_datetime(f.date)
-    return f[["ticker", "date", "accn", "acceptance_datetime"]].sort_values(["ticker", "date"])
+    return f[["ticker", "date", "accn", "acceptance_datetime"]].sort_values(["ticker", "date"]), all_8k
 
 
 def build_periods(cfg):
     p = pd.read_csv(FUND / "fundamentals_periods.csv", parse_dates=["period_end", "report_date"])
-    rel = release_dates(list(cfg["producers"]), cfg["returns"]["event_window"])
+    found_rel = release_dates(list(cfg["producers"]), cfg["returns"]["event_window"])
+    rel, all_8k = found_rel if found_rel is not None else (None, None)
+    overrides = {}
+    for o in cfg.get("release_overrides") or []:
+        if all_8k is None:
+            break
+        m = all_8k[(all_8k.ticker == o["ticker"]) & (all_8k.accn == o["accn"])]
+        if len(m):
+            overrides[(o["ticker"], pd.Timestamp(o["period_end"]))] = m.date.iloc[0]
+        else:
+            print(f"WARN  release override {o['ticker']} {o['period_end']}: accession {o['accn']} not in the filing list")
     win = pd.Timedelta(days=cfg["returns"]["event_window"])
     out = []
     for t, pc in cfg["producers"].items():
@@ -259,8 +272,10 @@ def build_periods(cfg):
         # release date: earliest Item 2.02 8-K in (period end, min(10-Q/10-K date, period end + window)]
         ev, src = [], []
         for _, r in g.iterrows():
-            found = None
-            if rel is not None:
+            found, how = None, "8-K item 2.02"
+            if (t, r.period_end) in overrides:
+                found, how = overrides[(t, r.period_end)], "8-K override (configs/margins.yaml)"
+            elif rel is not None:
                 hi = r.period_end + win
                 if pd.notna(r.report_date):
                     hi = min(hi, r.report_date)
@@ -269,7 +284,7 @@ def build_periods(cfg):
                     found = c.date.iloc[0]
             if found is not None:
                 ev.append(found)
-                src.append("8-K item 2.02")
+                src.append(how)
             elif pd.notna(r.report_date):
                 ev.append(r.report_date)
                 src.append("10-Q/10-K filing")

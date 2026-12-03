@@ -31,6 +31,14 @@ producers:
   CLF:  {route: BF, market: idx_us_sp500, first_period: "2022-01-01", min_train: 12,
          models: {fut: [hrc_usd_t, coke_dce], ppi: [us_steel_mill_ppi, coke_dce]}}
 
+# Results releases that EDGAR does not tag as Item 2.02. Each entry was read at the source;
+# the filing date of the named 8-K is used as the release date.
+release_overrides:
+  - {ticker: NUE,  period_end: "2019-06-29", accn: "0001193125-19-196283",
+     reason: "Q2 2019 results 8-K of 2019-07-18; the document reports Item 2.02 but EDGAR's index lists 2.01 and 9.01"}
+  - {ticker: STLD, period_end: "2018-12-31", accn: "0001104659-19-002993",
+     reason: "Q4 and full-year 2018 results 8-K of 2019-01-23, filed under Item 8.01"}
+
 lags_months: [0, 1, 2]
 min_train: 16              # quarters in the training window before the first forecast
 huber_c: 1.345             # robust (Huber) fit; quarters it down-weights are listed
