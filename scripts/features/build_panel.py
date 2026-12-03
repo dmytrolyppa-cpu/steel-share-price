@@ -25,7 +25,9 @@ Steps (settings in configs/panel.yaml):
      Input returns are differences of these levels between consecutive producer
      closes, so holidays and different calendars are handled without filling.
   6. Monthly series: known lag_days after their observation date (per series).
-  7. Weekly panel from the same levels, sampled at each week's last trading day.
+  7. Spreads (margin proxies, configs/panel.yaml spread_series): weighted sums of raw leg
+     prices, as levels (<name>__lvl overlap, <name>__lvl_known strict). No roll removal.
+  8. Weekly panel from the same levels, sampled at each week's last trading day.
 
 Usage (from the repo root):
   python3 scripts/features/build_panel.py [--config configs/panel.yaml]
@@ -201,6 +203,47 @@ def build_series(name, spec, raw, buffer):
     return df[["label", "asof_utc", "lvl"]], stats
 
 
+def build_spread(name, spec, raw, buffer):
+    """
+    Native observations of a spread: sum of weight x raw value over the legs, on dates
+    where every leg has a value. Level only (no transform, no roll removal). A date counts
+    as partial if any leg was retrieved before the spread's as-of time.
+    """
+    df_all = raw[spec.get("file", "inputs")]
+    merged = None
+    for leg, w in spec["legs"].items():
+        d = df_all[df_all["series"] == leg][["date", "value", "retrieved_at"]].copy()
+        d["value"] = pd.to_numeric(d["value"], errors="coerce")
+        d = d.dropna(subset=["value"])
+        if d.empty:
+            return None, {"missing": True, "missing_legs": [leg]}
+        d = d.rename(columns={"value": f"v_{leg}", "retrieved_at": f"r_{leg}"})
+        d[f"v_{leg}"] = d[f"v_{leg}"] * float(w)
+        merged = d if merged is None else merged.merge(d, on="date", how="inner")
+    if merged is None or merged.empty:
+        return None, {"missing": True, "missing_legs": []}
+    merged = merged.sort_values("date").reset_index(drop=True)
+    vcols = [c for c in merged if c.startswith("v_")]
+    rcols = [c for c in merged if c.startswith("r_")]
+    merged["lvl"] = merged[vcols].sum(axis=1)
+    retrieved = pd.concat([pd.to_datetime(merged[c], utc=True) for c in rcols], axis=1).max(axis=1)
+    merged["label"] = merged["date"]
+    merged["asof_utc"] = to_utc(merged["label"], spec["asof"], spec["tz"])
+    partial = retrieved < merged["asof_utc"] + buffer
+    partial_dates = merged.loc[partial, "date"].dt.date.astype(str).tolist()
+    merged = merged[~partial].reset_index(drop=True)
+    if merged.empty:
+        return None, {"missing": True, "missing_legs": []}
+    lvl = merged["lvl"]
+    stats = {
+        "obs": len(merged), "first": merged["date"].min().date(), "last": merged["date"].max().date(),
+        "partial_dates": partial_dates, "unit": spec.get("unit", ""), "desc": spec.get("desc", ""),
+        "median": float(lvl.median()), "min": float(lvl.min()), "max": float(lvl.max()),
+        "last_value": float(lvl.iloc[-1]),
+    }
+    return merged[["label", "asof_utc", "lvl"]], stats
+
+
 def asof_levels(prod, native, shift, max_age):
     """
     For each producer row, the series level as of the producer's close.
@@ -273,7 +316,7 @@ def fmt_pct(x):
     return f"{x:.1%}"
 
 
-def write_quality(path, cfg, p_stats, s_stats, lag_table, daily, weekly, series_names):
+def write_quality(path, cfg, p_stats, s_stats, lag_table, daily, weekly, series_names, sp_stats=None):
     L = ["# Panel quality report", "",
          f"Generated {dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()} by "
          "`scripts/features/build_panel.py` from `configs/panel.yaml`. Rebuilt each run.", "",
@@ -347,6 +390,21 @@ def write_quality(path, cfg, p_stats, s_stats, lag_table, daily, weekly, series_
           "| Series | Lag days |", "|---|---|"]
     for n, spec in cfg["monthly_series"].items():
         L.append(f"| {n} | {spec['lag_days']} |")
+
+    if sp_stats:
+        L += ["", "## Spreads (levels)", "",
+              "Weighted sums of raw leg prices on dates where every leg has a value. Rolls are not "
+              "removed, so a level can step when a leg switches contract.", "",
+              "| Spread | Unit | Obs | First | Last | Median | Min | Max | Latest | Partial dropped |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for n, s in sp_stats.items():
+            if s.get("missing"):
+                L.append(f"| {n} | missing leg(s): {', '.join(s.get('missing_legs', [])) or 'no common dates'} "
+                         "| | | | | | | | |")
+                continue
+            L.append(f"| {n} | {s['unit']} | {s['obs']} | {s['first']} | {s['last']} | {s['median']:.0f} | "
+                     f"{s['min']:.0f} | {s['max']:.0f} | {s['last_value']:.0f} | {len(s['partial_dates'])} |")
+        L += [""] + [f"- {n}: {s['desc']}" for n, s in sp_stats.items() if s.get("desc")]
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -434,8 +492,24 @@ def main():
         prod[f"{name}__lvl"], prod[f"{name}__mom"] = lvl, mom
         monthly_cols += [f"{name}__lvl", f"{name}__mom"]
 
+    # spreads: levels as of each producer's close, overlap and strict
+    spread_cols, sp_stats = [], {}
+    for name, spec in (cfg.get("spread_series") or {}).items():
+        native, st = build_spread(name, spec, raw, buffer)
+        sp_stats[name] = st
+        if native is None:
+            print(f"WARN  spread {name}: missing leg(s) {', '.join(st.get('missing_legs', []))}", file=sys.stderr)
+            continue
+        lo = pd.Series(np.nan, index=prod.index)
+        lk = pd.Series(np.nan, index=prod.index)
+        for t, g in prod.groupby("ticker", sort=False):
+            lo.loc[g.index] = asof_levels(g, native, shift, spec["max_age_days"])[0]
+            lk.loc[g.index] = asof_levels(g, native, pd.Timedelta(0), spec["max_age_days"])[0]
+        prod[f"{name}__lvl"], prod[f"{name}__lvl_known"] = lo, lk
+        spread_cols += [f"{name}__lvl", f"{name}__lvl_known"]
+
     # weekly, from the same levels
-    wk_carry = monthly_cols
+    wk_carry = monthly_cols + spread_cols
     weekly = build_weekly(prod, level_cols, wk_carry, cfg["weekly_anchor"])
     for t, p in cfg["producers"].items():
         for which, label in (("market", "mkt"), ("fx", "fx_local")):
@@ -454,7 +528,7 @@ def main():
     daily.to_csv(OUT_DIR / "panel_daily.csv", index=False, date_format="%Y-%m-%d", float_format="%.8g")
     weekly.to_csv(OUT_DIR / "panel_weekly.csv", index=False, date_format="%Y-%m-%d", float_format="%.8g")
     write_quality(OUT_DIR / "panel_quality.md", cfg, p_stats, s_stats, lag_table, daily, weekly,
-                  [n for n in series_names])
+                  [n for n in series_names], sp_stats)
     print(f"wrote data/processed/panel_daily.csv: {daily.shape[0]} rows x {daily.shape[1]} columns")
     print(f"wrote data/processed/panel_weekly.csv: {weekly.shape[0]} rows x {weekly.shape[1]} columns")
     print("wrote data/processed/panel_quality.md")

@@ -2,12 +2,12 @@
 
 Predicts share prices of steel producers.
 
-Status (2026-11-30): the data pipeline runs daily through a pull request. No prediction model exists yet. See `HANDOFF.md` for status, the change log and the checklist to complete before modelling.
+Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is in progress. No prediction model exists yet: Stage 3 is paused. See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
 
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
   - `prices/shares_daily.csv`: 10 producers, daily OHLC, adj_close, volume
-  - `inputs/inputs_daily.csv`: raw material and energy series (HRC, iron ore, scrap, gas, power, oil, coking coal, freight)
+  - `inputs/inputs_daily.csv`: raw material, steel and energy series (HRC, iron ore, scrap, gas, power, oil, coking coal, freight; Chinese HRC, rebar, iron ore and coke futures; US steel capacity utilisation and production)
   - `products/products_daily.csv`: steel product prices (HRC, rebar, billets, slabs, pig iron). No free source yet.
   - `prices/crosscheck_alphavantage_daily.csv`: recent unadjusted closes from Alpha Vantage, last 100 trading days, for 4 verified tickers. Cross-check only, no adj_close.
   - `factors/factors_daily.csv`: exchange rates (USD/KRW, USD/JPY, EUR/USD) and regional equity indices, used as control variables. FX from the Fed H.10 release via FRED (primary) and Yahoo (cross-check)
@@ -29,6 +29,7 @@ Status (2026-11-30): the data pipeline runs daily through a pull request. No pre
 - `scripts/analysis/export_stage1_dashboard.py`: JSON files for the Stage 1 dashboard
 - `scripts/analysis/stage2_econometrics.py`: Stage 2 regressions, panel tests, rolling betas, Granger, cointegration, VAR
 - `scripts/analysis/export_stage2_dashboard.py`: JSON files for the dashboard's Stage 2 section
+- `scripts/analysis/stage2b_steel_economics.py`: Stage 2b, Chinese steel futures and margin spreads (weekly retest, monthly predictive tests)
 - `requirements-analysis.txt`: optional extras for the analysis scripts (matplotlib, scipy, statsmodels, linearmodels; scikit-learn and lightgbm for Stage 3)
 - `scripts/refresh_daily.sh`: the daily refresh, run by the scheduled task
 - `.github/workflows/validate.yml`: the `check_data` check on pull requests to `main`
@@ -127,7 +128,8 @@ Rules (all settings in `configs/panel.yaml`):
   - `<series>__lvl`: the overlap level (log, roll-adjusted; power in EUR/MWh), for cointegration tests.
   - `<series>__unchanged`: 1 when the input did not move over the window (common for HRC).
 - **Controls.** `mkt__ret` is the producer's own regional index; `fx_local__ret` is the local currency per USD (empty for USD-quoted listings, including MT). Both also come as `__ret_known`.
-- **Monthly series** (`<series>__lvl`, `<series>__mom`) are known `lag_days` after their observation date: 45 days for the PPI, 55 days for the three World Bank series.
+- **Monthly series** (`<series>__lvl`, `<series>__mom`) are known `lag_days` after their observation date: 45 days for the PPI, 55 days for the three World Bank series, 50 days for the Fed G.17 steel utilisation and production series.
+- **Spreads** (`spread_series`): margin proxies built as weighted sums of raw leg prices on dates where every leg has a value, written as levels `<spread>__lvl` (overlap) and `<spread>__lvl_known` (strict) in both panels (weekly: the week's last value). `cn_margin_hrc` and `cn_margin_rebar` = HRC or rebar - 1.6 x iron ore - 0.5 x coke (SHFE/DCE, CNY/t); `us_hrc_ore_spread` = 1.10231 x CME HRC (USD per short ton, so per metric tonne) - 1.6 x CME iron ore (USD/t). Rolls are not removed, so a level can step at a contract switch. They are gross margin indices, not profit per tonne.
 
 ## Stage 1: correlations
 After the panel is built:
@@ -158,6 +160,16 @@ Outputs in `data/processed/stage2/` (git-ignored): `factor_betas.csv`, `panel_be
 - **Cointegration**: Engle-Granger on weekly log levels (producer price against each input, with and without the market index, and all four together) and Johansen trace tests.
 - **VAR**: per region, [input, market, average steel return], orthogonalised impulse responses over 8 weeks with 90% bands. The ordering (input first) assumes the input is not moved by steel shares within the week.
 
+## Stage 2b: steel economics
+```bash
+python3 scripts/analysis/stage2b_steel_economics.py
+```
+Outputs in `data/processed/stage2b/` (git-ignored): `coverage.csv`, `weekly_factor.csv`, `weekly_granger.csv`, `monthly_panel.csv`, `monthly_predictive.csv`, `monthly_oos.csv`, `summary.md`, `errors.txt`, `spreads.png`. Needs only numpy, pandas, scipy and pyyaml (matplotlib for the chart).
+
+- **Weekly retest:** Stage 2's core factor model plus Chinese HRC, or the Chinese chain (HRC, Dalian iron ore, Dalian coke), with Newey-West errors and the R² gain over core; Granger tests of the Chinese futures and of weekly spread changes, both directions, Benjamini-Hochberg adjusted.
+- **Monthly predictive tests:** producer returns summed by calendar month. Targets: the log return over the next 1, 3 and 6 months, raw or in excess of a 36-month beta times the regional market. Predictors known at the end of month t: spread levels, their deviation from a 12-month average and 3-month change; the US steel PPI over scrap PPI ratio; 1- and 3-month returns of the Chinese futures; US steel capacity utilisation and production; the US steel PPI 3-month change. One predictor at a time, z-scored, pooled with producer fixed effects and Driscoll-Kraay errors, for all regions and by region.
+- **Out of sample:** the same regressions on an expanding window, refit monthly with a gap equal to the horizon, forecasts from 2020-01; out-of-sample R² against each producer's historical mean and against zero, Clark-West test, Benjamini-Hochberg adjusted.
+
 ## Known gaps
 - **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):
   - `coking_coal_dce`: Dalian coking coal futures, main contract, from Sina Finance (unofficial endpoint, the one the akshare package reads), in CNY. The main contract switches on liquidity, so `build_panel.py` finds roll jumps by size alone and lists each one in `panel_quality.md` with the open-interest change that day (`coking_coal_dce_oi`). Check that list after a fetch: a real contract switch shows a large open-interest change.
@@ -166,11 +178,12 @@ Outputs in `data/processed/stage2/` (git-ignored): `factor_betas.csv`, `panel_be
 - **Scrap has no free daily price with history.** `us_scrap_ppi` (FRED WPU1012) is the US iron and steel scrap price index: a real price, monthly, analysed in Stage 1's monthly part (`corr_monthly.csv`) and in the panel with a 45-day publication lag. `scrap_sims` is Sims Ltd's dividend-adjusted share price (ASX, the largest listed scrap recycler), a daily stand-in with the same caveat as HCC; it is dated in Sydney time, because the ASX opens before midnight UTC in Australian summer. `scrap_hms_turkey_futures` (Yahoo `FSF=F`, CME HMS 80/20 CFR Turkey) is fetched, but Yahoo returns only the latest day, so its history starts 2026-11; it is not in the panel.
 - **Oil** is EIA spot via FRED (`brent_spot`, `wti_spot`), with no contract rolls. WTI was negative on 2020-04-20; the panel drops that day (`drop_nonpositive`). FRED posts these a few days late.
 - Coking coal and scrap are named in the input plan but no free source is configured yet. Add them to `scripts/fetch/fetch_inputs.py` once a source is chosen.
-- Steel products have no free source. See `scripts/fetch/fetch_products.py`.
+- Steel products: only the Chinese SHFE HRC and rebar futures (Sina, unofficial endpoint, CNY) and CME US HRC. Other product prices have no free source; see `scripts/fetch/fetch_products.py`.
+- The Fed G.17 steel series on FRED are revised after release, so their early months carry some look-ahead.
 - Yahoo Finance has no official API. It is an unofficial endpoint and can rate-limit or change. Transient failures are retried, and a run with more than 30% failures exits with code 3. The Alpha Vantage cross-check flags disagreements in `data/processed/crosscheck_report.csv`.
 - The Alpha Vantage free tier allows 25 requests a day and 5 a minute, and returns only the last 100 trading days. The cross-check maps 4 tickers (NUE, STLD, CLF, MT) until the other symbols are verified. The mapping is `AV_SYMBOLS` in `fetch_crosscheck_alphavantage.py`.
 - The FRED fetch uses FRED's public CSV endpoint without a key. FRED stalled on custom User-Agent strings during testing, so `common.py` sends none to FRED. Check this first if FRED starts timing out.
 - STOXX Europe 600 (`^STOXX`) and EURO STOXX 50 (`^STOXX50E`) are both fetched; keep the 600 if it works and drop the 50 later. Japan uses the Nikkei 225 because the Yahoo symbol for TOPIX is not verified.
 - HRC futures (`HRC=F`) are a monthly-average contract. Most of their large daily moves are roll jumps (82% of squared daily moves are removed as rolls), and a third of days are unchanged. Daily HRC returns are weak; prefer the weekly panel for HRC.
 - `fetch_entsoe` groups hourly power prices by UTC date, so each "day" runs 01:00 to 01:00 (02:00 in summer) Central European time. Grouping by `Europe/Berlin` date would be cleaner; it changes the raw values, so it needs its own decision.
-- Modelling is not started. See `HANDOFF.md` for the decisions needed first: the target, the price field, the publication lags, the split and the baseline.
+- Modelling is not started (Stage 3 paused). See `HANDOFF.md` for the roadmap and the decisions needed first: the target, the price field, the publication lags, the split and the baseline.

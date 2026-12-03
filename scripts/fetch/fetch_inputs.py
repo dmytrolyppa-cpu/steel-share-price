@@ -4,14 +4,16 @@ Update data/raw/inputs/inputs_daily.csv (append-only): energy, iron ore and stee
 input series for US, EU, Japan and Korea.
 
 Sources: FRED CSV endpoint (no key), Yahoo Finance chart endpoint (unofficial), ENTSO-E
-(needs ENTSOE_TOKEN), and Sina Finance for Dalian (DCE) coking coal futures (unofficial,
-no key; the same endpoint the akshare package reads).
+(needs ENTSOE_TOKEN), and Sina Finance for Chinese futures: Dalian (DCE) coking coal, coke
+and iron ore, Shanghai (SHFE) hot-rolled coil and rebar (unofficial, no key; the same
+endpoint the akshare package reads).
 
 Usage (from the repo root):
   export ENTSOE_TOKEN=...     # optional; without it the two EU power series fail
-  python3 scripts/fetch/fetch_inputs.py [--start 2015-01-01]
+  python3 scripts/fetch/fetch_inputs.py [--start 2015-01-01] [--only name1,name2]
 
-Exit code: 0 if every series fetched, 2 if some failed, 3 if more than 30% failed.
+Exit code: 0 if every series fetched, 2 if some failed, 3 if more than 30% failed
+(open-interest series are not counted for the 30% rule: they share their price's request).
 """
 import argparse
 import csv
@@ -75,6 +77,30 @@ SERIES = [
     # Freight: no free daily Baltic index history, so an ETF of dry-bulk freight futures
     ("freight_bdry", "yahoo_adj", "BDRY", "daily", "USD, adjusted", "GLOBAL",
      "Breakwave Dry Bulk Shipping ETF (capesize/panamax freight futures): a freight proxy"),
+    # Chinese steel and raw-material futures, main (most active) contracts, from Sina
+    # (same endpoint as Dalian coking coal). The first real steel product prices in the
+    # pipeline. Open interest is kept for the roll checks in build_panel.py.
+    ("cn_hrc_shfe", "sina", "HC0:close", "daily", "CNY/t", "CN",
+     "Shanghai (SHFE) hot-rolled coil futures, main contract, close (Sina)"),
+    ("cn_hrc_shfe_oi", "sina", "HC0:oi", "daily", "contracts", "CN",
+     "SHFE hot-rolled coil futures, main contract, open interest (Sina); for roll checks"),
+    ("cn_rebar_shfe", "sina", "RB0:close", "daily", "CNY/t", "CN",
+     "Shanghai (SHFE) rebar futures, main contract, close (Sina)"),
+    ("cn_rebar_shfe_oi", "sina", "RB0:oi", "daily", "contracts", "CN",
+     "SHFE rebar futures, main contract, open interest (Sina); for roll checks"),
+    ("iron_ore_dce", "sina", "I0:close", "daily", "CNY/t", "CN",
+     "Dalian (DCE) iron ore futures, main contract, close (Sina)"),
+    ("iron_ore_dce_oi", "sina", "I0:oi", "daily", "contracts", "CN",
+     "DCE iron ore futures, main contract, open interest (Sina); for roll checks"),
+    ("coke_dce", "sina", "J0:close", "daily", "CNY/t", "CN",
+     "Dalian (DCE) metallurgical coke futures, main contract, close (Sina)"),
+    ("coke_dce_oi", "sina", "J0:oi", "daily", "contracts", "CN",
+     "DCE coke futures, main contract, open interest (Sina); for roll checks"),
+    # US steel activity: Fed G.17 (monthly, seasonally adjusted, revised after release)
+    ("us_steel_capu", "fred", "CAPUTLG3311A2S", "monthly", "percent of capacity", "US",
+     "US capacity utilisation, iron and steel products (Fed G.17)"),
+    ("us_steel_ip", "fred", "IPG3311A2S", "monthly", "index 2017=100", "US",
+     "US industrial production, iron and steel products (Fed G.17)"),
 ]
 
 
@@ -153,8 +179,10 @@ def parse_sina_kline(text):
 def fetch_sina(ident, start):
     """
     Chinese futures daily data from Sina Finance. ident is "<symbol>:<field>", e.g. "JM0:close".
-    JM0 is the Dalian coking coal main (most active) contract; it switches contract a few
-    times a year, which causes jumps that build_panel.py removes.
+    "<code>0" is the main (most active) contract: JM0 coking coal, J0 coke, I0 iron ore (DCE),
+    HC0 hot-rolled coil, RB0 rebar (SHFE). The main contract switches a few times a year,
+    which causes jumps that build_panel.py removes. A bar dated D includes the night session
+    of the evening before and closes at 15:00 Beijing time on D.
     """
     symbol, field = ident.split(":")
     if symbol not in _SINA_CACHE:
@@ -225,12 +253,23 @@ def fetch_entsoe(domain, start, token):
 def main():
     p = argparse.ArgumentParser(description="Append daily input series.")
     p.add_argument("--start", default="2015-01-01", help="YYYY-MM-DD")
+    p.add_argument("--only", default="",
+                   help="comma-separated series names to fetch (default: all). For trying a new series.")
     a = p.parse_args()
     token = os.environ.get("ENTSOE_TOKEN", "")
 
+    selected = SERIES
+    if a.only:
+        wanted = [s.strip() for s in a.only.split(",") if s.strip()]
+        unknown = sorted(set(wanted) - {s[0] for s in SERIES})
+        if unknown:
+            print(f"unknown series in --only: {', '.join(unknown)}", file=sys.stderr)
+            return 1
+        selected = [s for s in SERIES if s[0] in wanted]
+
     retrieved_at = now_utc()
     failures = []
-    for name, src, ident, freq, unit, region, desc in SERIES:
+    for name, src, ident, freq, unit, region, desc in selected:
         try:
             if src == "fred":
                 pairs = fetch_fred(ident, a.start)
@@ -257,9 +296,13 @@ def main():
             print(f"FAIL  {name:20s} {ident:18s} {type(e).__name__}: {e}", file=sys.stderr)
 
     write_manifest()
-    if too_many_failures(len(failures), len(SERIES)):
-        print(f"{len(failures)} of {len(SERIES)} series failed, run treated as failed: "
-              f"{', '.join(failures)}", file=sys.stderr)
+    # Open-interest series come from the same request as their price series, so they are
+    # left out of the 30% rule; otherwise one Sina outage would count twice and stop the run.
+    counted_total = sum(1 for s in selected if not s[0].endswith("_oi"))
+    counted_failed = sum(1 for n in failures if not n.endswith("_oi"))
+    if too_many_failures(counted_failed, counted_total):
+        print(f"{counted_failed} of {counted_total} series failed (open interest not counted), "
+              f"run treated as failed: {', '.join(failures)}", file=sys.stderr)
         return 3
     if failures:
         print(f"{len(failures)} series failed: {', '.join(failures)}", file=sys.stderr)

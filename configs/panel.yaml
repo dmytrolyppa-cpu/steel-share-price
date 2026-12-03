@@ -71,6 +71,17 @@ daily_series:
                       roll: {side: any, k: 6, check_with: coking_coal_dce_oi,
                              keep: [{date: "2025-07-28", reason: "Real limit-down day (-11%, close 1100.5) after five limit-up sessions and new DCE position limits; not a contract switch"}]}}
   met_coal_hcc:      {file: inputs,  transform: log,  asof: "16:00", tz: America/New_York, max_age_days: 7}
+  # Chinese steel and raw-material futures (Sina, main contracts), same rules as DCE coking
+  # coal: day session closes 15:00 Beijing; rolls found by size and checked against the
+  # open-interest change listed in the quality report.
+  cn_hrc_shfe:       {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
+                      roll: {side: any, k: 6, check_with: cn_hrc_shfe_oi}}
+  cn_rebar_shfe:     {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
+                      roll: {side: any, k: 6, check_with: cn_rebar_shfe_oi}}
+  iron_ore_dce:      {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
+                      roll: {side: any, k: 6, check_with: iron_ore_dce_oi}}
+  coke_dce:          {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
+                      roll: {side: any, k: 6, check_with: coke_dce_oi}}
   # Scrap: no free daily scrap price with history (Yahoo keeps none for CME HMS Turkey
   # futures, FSF=F). Daily stand-in: Sims Ltd, the largest listed scrap recycler (ASX close
   # 16:10 Sydney). The real price is the monthly US scrap PPI below, analysed monthly.
@@ -97,6 +108,34 @@ monthly_series:
   eu_gas_wb:         {lag_days: 55}
   jp_lng_wb:         {lag_days: 55}
   iron_ore_wb:       {lag_days: 55}
+  # Fed G.17, iron and steel products. Released mid-month for the previous month (Feb 2026
+  # on 16 Mar 2026: 43 days; Nov 2025 on 23 Dec 2025: 52 days, after a delay). FRED serves
+  # revised values, so early months carry some look-ahead from revisions.
+  us_steel_capu:     {lag_days: 50}       # capacity utilisation, percent
+  us_steel_ip:       {lag_days: 50}       # industrial production, index
+
+# ---- Spreads (margin proxies) -----------------------------------------------
+# Levels, not returns: a spread is a weighted sum of raw prices of legs that fix at the
+# same exchange time, on dates where every leg has a value. Weights include unit
+# conversions. Written as <name>__lvl (overlap) and <name>__lvl_known (strict) in both
+# panels; the weekly panel takes each week's last value. Rolls are not removed: the
+# legs are main or front-month contracts, as these spreads are usually quoted, so a
+# level can step when a leg switches contract (see the roll lists in the quality report).
+# The coefficients are rules of thumb for a blast-furnace mill (about 1.6 t of iron ore
+# and 0.5 t of coke per tonne of steel); other costs (labour, energy, alloys) are left out,
+# so the level is a gross margin index, not a profit per tonne.
+spread_series:
+  cn_margin_hrc:     {legs: {cn_hrc_shfe: 1.0, iron_ore_dce: -1.6, coke_dce: -0.5},
+                      asof: "15:00", tz: Asia/Shanghai, max_age_days: 12, unit: CNY/t,
+                      desc: "China blast-furnace margin, HRC: HRC - 1.6 x iron ore - 0.5 x coke (SHFE/DCE)"}
+  cn_margin_rebar:   {legs: {cn_rebar_shfe: 1.0, iron_ore_dce: -1.6, coke_dce: -0.5},
+                      asof: "15:00", tz: Asia/Shanghai, max_age_days: 12, unit: CNY/t,
+                      desc: "China blast-furnace margin, rebar: rebar - 1.6 x iron ore - 0.5 x coke"}
+  # CME HRC is USD per short ton: x 1.10231 gives USD per metric tonne. CME iron ore is
+  # USD per dry metric tonne. No US coking coal price, so this is HRC over iron ore only.
+  us_hrc_ore_spread: {legs: {us_hrc_futures: 1.10231, iron_ore_futures: -1.6},
+                      asof: "17:00", tz: America/New_York, max_age_days: 7, unit: USD/t,
+                      desc: "US HRC over iron ore: 1.10231 x HRC (USD/short ton) - 1.6 x iron ore (USD/dmt)"}
 
 # ---- Alignment ------------------------------------------------------------
 # Two alignments are written for every daily series:
