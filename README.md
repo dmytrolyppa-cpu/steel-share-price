@@ -2,7 +2,7 @@
 
 Predicts share prices of steel producers.
 
-Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is done: one robust lead, Chinese HRC over a month. No prediction model exists yet: Stage 3 is paused. See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
+Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is done: one robust lead, Chinese HRC over a month. Stage 3 (monthly predictive models) is in development; its holdout has not been run. See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
 
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
@@ -224,6 +224,19 @@ python3 scripts/analysis/margins_earnings.py     # first
 python3 scripts/analysis/consensus_tests.py
 ```
 Writes `consensus_quarters.csv`, `consensus_tests.csv` and `consensus_summary.md` in `data/processed/margins/`. Per US quarter from 2017: revenue surprise (log of reported over consensus revenue, %) and EPS surprise (GAAP diluted EPS minus consensus, % of the share price before the release). Tests: A1 (primary) revenue surprise on the quarter-on-quarter change in average CME HRC (window shifted one month), A2 unshifted, A3 EPS surprise on the spread model's implied EBITDA change; B1 (primary) the post-release return window of `margins_earnings.py` on the revenue surprise, B2 on the EPS surprise; release-day reactions as a validity check. Pooled, clustered by calendar quarter, Benjamini-Hochberg across A1-B2, with a winsorized t-statistic as an outlier check. CLF in A1-A3 from Q1 2021.
+
+## Stage 3: predictive models (monthly)
+```bash
+pip install -r requirements-analysis.txt                 # scikit-learn; lightgbm optional
+python3 scripts/features/build_monthly_features.py       # after build_panel.py and build_fundamentals.py
+python3 scripts/analysis/stage3_models.py                # development period (about 10-15 minutes)
+python3 scripts/analysis/stage3_models.py --holdout      # once, after choosing final_models in configs/stage3.yaml
+```
+Outputs in `data/processed/stage3/` (git-ignored): `monthly_features.csv`, `features_quality.md`, and per run (`dev` or `holdout`) `predictions_`, `metrics_`, `portfolio_`, `portfolio_stats_`, `importance_`, `tuning_` and `summary_<run>.md`, plus `errors.txt`. Design and settings: `configs/stage3.yaml` and HANDOFF ("Stage 3 design").
+
+- **Rows:** producer and month; every feature known at the producer's last close of the month; the targets are the returns over the next 1 or 3 months (Stage 2b construction).
+- **No look-ahead:** a row of month t enters training only once months t+1..t+h are over (the script asserts this); clipping and standardisation use the training window only; hyperparameters are chosen inside the training window; the holdout months are not computed unless `--holdout` is given.
+- **Benchmark:** SHFE HRC's 1-month return alone (pooled OLS). Its forecast is the same for every producer, so it has no cross-sectional ranking and no long/short portfolio.
 
 ## Known gaps
 - **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):
