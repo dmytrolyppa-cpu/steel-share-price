@@ -75,9 +75,14 @@ daily_series:
   # coal: day session closes 15:00 Beijing; rolls found by size and checked against the
   # open-interest change listed in the quality report.
   cn_hrc_shfe:       {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
-                      roll: {side: any, k: 6, check_with: cn_hrc_shfe_oi}}
+                      roll: {side: any, k: 6, check_with: cn_hrc_shfe_oi,
+                             keep: [{date: "2016-05-09", reason: "Real move: broad Chinese steel-complex sell-off; rebar -7.1%, Dalian iron ore -7.3%, coke -5.7% the same day; open interest steady"},
+                                    {date: "2020-02-03", reason: "Real move: first session after the extended Lunar New Year (COVID) closure; HRC -7.8%, rebar -7.6%, Dalian iron ore -6.6%, coke -5.4% the same day; open interest steady"},
+                                    {date: "2024-09-30", reason: "Real move: stimulus rally before Golden Week; HRC +6.2%, rebar +6.3%, Dalian iron ore +9.5%, coke +9.8% the same day; open interest steady"}]}}
   cn_rebar_shfe:     {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
-                      roll: {side: any, k: 6, check_with: cn_rebar_shfe_oi}}
+                      roll: {side: any, k: 6, check_with: cn_rebar_shfe_oi,
+                             keep: [{date: "2020-02-03", reason: "Real move: first session after the extended Lunar New Year (COVID) closure; HRC -7.8%, rebar -7.6%, Dalian iron ore -6.6%, coke -5.4% the same day; open interest steady"},
+                                    {date: "2024-09-30", reason: "Real move: stimulus rally before Golden Week; HRC +6.2%, rebar +6.3%, Dalian iron ore +9.5%, coke +9.8% the same day; open interest steady"}]}}
   iron_ore_dce:      {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
                       roll: {side: any, k: 6, check_with: iron_ore_dce_oi}}
   coke_dce:          {file: inputs,  transform: log,  asof: "15:00", tz: Asia/Shanghai,    max_age_days: 12,
