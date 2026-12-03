@@ -115,7 +115,8 @@ panel:
             jppfs_cor:PurchaseOfPropertyPlantAndEquipmentAndIntangibleAssetsInvCF,
             jppfs_cor:PurchaseOfPropertyPlantAndEquipmentInvCF, jppfs_cor:PurchaseOfNoncurrentAssetsInvCF]
     buybacks: [jpigp_cor:PaymentsForPurchaseOfTreasurySharesFinCFIFRS, jppfs_cor:PurchaseOfTreasuryStockFinCF]
-    dividends: [jpigp_cor:DividendsPaidFinCFIFRS, jppfs_cor:CashDividendsPaidFinCF]
+    dividends: [jpigp_cor:DividendsPaidFinCFIFRS, jpigp_cor:DividendsPaidToOwnersOfParentFinCFIFRS,
+                jppfs_cor:CashDividendsPaidFinCF, "*:CashDividendsPaidByParentCompanyFinCF"]
     assets: [jpigp_cor:AssetsIFRS, jppfs_cor:Assets]
     equity: [jpigp_cor:EquityAttributableToOwnersOfParentIFRS]
     cash: [jpigp_cor:CashAndCashEquivalentsIFRS, jppfs_cor:CashAndCashEquivalents, jppfs_cor:CashAndDeposits]
