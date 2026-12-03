@@ -1,17 +1,18 @@
 # Data manifest
 
-Generated 2026-12-03T13:57:01+00:00 by `scripts/fetch/`. Do not edit by hand.
+Generated 2026-12-03T15:42:36+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 ## Files
 
 | File | Rows | Date range | Last retrieved (UTC) | SHA-256 |
 |---|---|---|---|---|
 | prices/shares_daily.csv | 47192 | 2015-01-02 to 2026-12-02 | 2026-12-02T10:49:26+00:00 | `d2ee4e4a56b0e254...` |
-| inputs/inputs_daily.csv | 68663 | 2015-01-01 to 2026-12-03 | 2026-12-03T10:36:48+00:00 | `b41787c02fd64610...` |
+| inputs/inputs_daily.csv | 71537 | 2007-01-01 to 2026-12-03 | 2026-12-03T15:42:24+00:00 | `f6ac18cc64bb7587...` |
 | products/products_daily.csv | 0 |  to  | - | `d7f5f5e5758917e8...` |
 | factors/factors_daily.csv | 33042 | 2015-01-01 to 2026-12-02 | 2026-12-02T11:57:32+00:00 | `43446cc0710077b0...` |
 | prices/crosscheck_alphavantage_daily.csv | 408 | 2026-07-09 to 2026-12-01 | 2026-12-02T10:58:41+00:00 | `fd7fc118da0d468e...` |
 | fundamentals/edgar_facts.csv | 14996 | 2009-07-30 to 2026-11-10 | 2026-12-03T13:56:51+00:00 | `1f2196f8125af047...` |
+| fundamentals/edgar_filings.csv | 2595 | 1994-03-24 to 2026-12-03 | 2026-12-03T15:42:29+00:00 | `eeec4adf608eec01...` |
 | fundamentals/edinet_facts.csv | 12092 | 2017-02-03 to 2026-11-09 | 2026-12-03T13:57:01+00:00 | `a846d39224dd69fb...` |
 
 ## Sources
@@ -21,6 +22,7 @@ Generated 2026-12-03T13:57:01+00:00 by `scripts/fetch/`. Do not edit by hand.
 - **products/products_daily.csv**: No free source configured yet. File holds the header only.
 - **factors/factors_daily.csv**: FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.
 - **fundamentals/edgar_facts.csv**: SEC EDGAR XBRL company facts API (no key; needs SEC_USER_AGENT with a contact). Selected us-gaap, ifrs-full and dei facts for NUE, STLD, CLF and MT as filed in 10-K, 10-Q, 20-F and 6-K reports; date = filing date.
+- **fundamentals/edgar_filings.csv**: SEC EDGAR submissions API (no key; needs SEC_USER_AGENT). Filing list for NUE, STLD, CLF and MT: 8-K (with item numbers; Item 2.02 = results release), 6-K, 10-Q, 10-K and 20-F, with filing date and acceptance time; date = filing date.
 - **fundamentals/edinet_facts.csv**: Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.
 - **prices/crosscheck_alphavantage_daily.csv**: Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.
 
@@ -59,19 +61,19 @@ Generated 2026-12-03T13:57:01+00:00 by `scripts/fetch/`. Do not edit by hand.
 | henry_hub_futures | 3002 | 2015-01-02 | 2026-12-02 |
 | iron_ore_dce | 2898 | 2015-01-05 | 2026-12-03 |
 | iron_ore_dce_oi | 2898 | 2015-01-05 | 2026-12-03 |
-| iron_ore_futures | 2995 | 2015-01-02 | 2026-12-01 |
-| iron_ore_wb | 142 | 2015-01-01 | 2026-10-01 |
+| iron_ore_futures | 4045 | 2010-10-14 | 2026-12-02 |
+| iron_ore_wb | 238 | 2007-01-01 | 2026-10-01 |
 | jp_lng_wb | 142 | 2015-01-01 | 2026-10-01 |
 | met_coal_hcc | 5882 | 2017-04-13 | 2026-12-01 |
 | scrap_hms_turkey_futures | 1 | 2026-11-20 | 2026-11-20 |
 | scrap_sims | 3020 | 2015-01-02 | 2026-12-02 |
 | ttf_gas_futures | 2295 | 2017-10-23 | 2026-12-02 |
 | us_henry_hub_spot | 3000 | 2015-01-02 | 2026-11-24 |
-| us_hrc_futures | 2988 | 2015-01-02 | 2026-12-02 |
-| us_scrap_ppi | 142 | 2015-01-01 | 2026-10-01 |
+| us_hrc_futures | 4524 | 2008-10-20 | 2026-12-03 |
+| us_scrap_ppi | 238 | 2007-01-01 | 2026-10-01 |
 | us_steel_capu | 142 | 2015-01-01 | 2026-10-01 |
 | us_steel_ip | 142 | 2015-01-01 | 2026-10-01 |
-| us_steel_mill_ppi | 142 | 2015-01-01 | 2026-10-01 |
+| us_steel_mill_ppi | 238 | 2007-01-01 | 2026-10-01 |
 | wti_spot | 2971 | 2015-01-02 | 2026-11-24 |
 
 ## Coverage: factors/factors_daily.csv
@@ -107,6 +109,15 @@ Generated 2026-12-03T13:57:01+00:00 by `scripts/fetch/`. Do not edit by hand.
 | MT | 1004 | 2018-02-15 | 2026-03-06 |
 | NUE | 4450 | 2009-08-11 | 2026-11-10 |
 | STLD | 5085 | 2009-08-07 | 2026-10-23 |
+
+## Coverage: fundamentals/edgar_filings.csv
+
+| ticker | Rows | First | Last |
+|---|---|---|---|
+| CLF | 815 | 1994-03-28 | 2026-12-02 |
+| MT | 832 | 2007-11-13 | 2026-12-03 |
+| NUE | 357 | 1994-03-24 | 2026-11-10 |
+| STLD | 591 | 1997-05-13 | 2026-11-10 |
 
 ## Coverage: fundamentals/edinet_facts.csv
 
