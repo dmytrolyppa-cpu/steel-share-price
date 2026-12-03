@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
 """
-Save a snapshot of analyst consensus for the 10 producers from Yahoo Finance, so that a
-revision history builds up over time (Yahoo serves only today's consensus; the free
-sources keep no history). Roadmap step 5.
+Save a snapshot of analyst consensus so that a revision history builds up over time.
+Roadmap step 5.
 
-Per producer, from Yahoo's quoteSummary endpoint (unofficial, no key):
+Default source: Alpha Vantage (free key ALPHAVANTAGE_API_KEY, shared with the price
+cross-check; 25 requests a day, 5 a minute), EARNINGS_ESTIMATES for the four US-listed
+tickers mapped in fetch_crosscheck_alphavantage.py: EPS and revenue estimates by fiscal
+quarter and year (average, high, low, analyst count, the average 7, 30, 60 and 90 days
+earlier, revisions up and down). Its answer also holds past quarters back to 2017, which
+appear to be the last consensus before each release (when Alpha Vantage fixed them is not
+known). Four requests a day, to data/raw/consensus/consensus_alphavantage.csv. Every numeric
+field is kept under Alpha Vantage's own name. (OVERVIEW, with target prices and ratings,
+is premium on this key and is not requested.)
+
+Yahoo (--source yahoo or all; not in the daily refresh): Yahoo refused the session crumb
+from this computer on 2026-12-03 (HTTP 429 although the cookie was set), so it is off by
+default. The code is kept for a manual retry. Per producer, from Yahoo's quoteSummary
+endpoint (unofficial, no key):
   earningsTrend       EPS and revenue estimates for the current and next quarter and year
                       (average, low, high, number of analysts, year-ago EPS, growth), the
                       EPS trend (today, 7, 30, 60 and 90 days ago) and revisions up/down
@@ -13,7 +25,7 @@ Per producer, from Yahoo's quoteSummary endpoint (unofficial, no key):
   recommendationTrend strong buy ... strong sell counts, this month and the last three
   calendarEvents      next earnings date(s) and the estimates Yahoo shows for it
 
-Appends to data/raw/consensus/consensus_yahoo.csv, one row per value, only when the value
+Yahoo values go to data/raw/consensus/consensus_yahoo.csv, one row per value, only when the value
 changed since its latest stored version (key: ticker, module, period, end_date, field);
 "date" is the UTC date the value was first seen. So the file grows with revisions, not
 with days, and the value on any past date is the latest version dated on or before it.
@@ -25,15 +37,10 @@ fails with a clear message. The cookie and crumb are never printed or stored.
 --diagnose prints what the session steps return (status codes, redirect host and path,
 cookie names; never values) and saves nothing.
 
-Second source: Alpha Vantage (free key ALPHAVANTAGE_API_KEY, shared with the price
-cross-check; 25 requests a day, 5 a minute), for the four US-listed tickers mapped in
-fetch_crosscheck_alphavantage.py: EARNINGS_ESTIMATES (EPS and revenue estimates by period,
-with their earlier values and revisions) and the analyst fields of OVERVIEW (target price,
-rating counts). Eight requests a day, to data/raw/consensus/consensus_alphavantage.csv,
-same layout and rules. Every numeric field Alpha Vantage returns is kept, under its own name.
+Both files have the same layout and rules.
 
 Usage (from the repo root):
-  python3 scripts/fetch/fetch_consensus.py [--source all|yahoo|alphavantage] [--only NUE,STLD]
+  python3 scripts/fetch/fetch_consensus.py [--source alphavantage|yahoo|all] [--only NUE,STLD]
   python3 scripts/fetch/fetch_consensus.py --diagnose
 
 Exit code: 0 if every request worked, 2 if some failed, 3 if more than 30% failed. In
@@ -285,17 +292,6 @@ def parse_av_estimates(ticker, data, today):
     return rows
 
 
-def parse_av_overview(ticker, data, today):
-    rows = []
-    for k, v in data.items():
-        if k.startswith("Analyst"):
-            x = av_number(v)
-            if x is not None:
-                rows.append({"date": today, "ticker": ticker, "module": "overview", "period": "", "end_date": "",
-                             "field": k, "value": fmt(x)})
-    return rows
-
-
 def run_alphavantage(tickers, today):
     """-> rows, failed requests (ticker/function)"""
     key = os.environ.get("ALPHAVANTAGE_API_KEY", "")
@@ -306,7 +302,7 @@ def run_alphavantage(tickers, today):
     rows, failures, first = [], [], True
     for t, sym in pairs:
         got = {}
-        for function, parser in (("EARNINGS_ESTIMATES", parse_av_estimates), ("OVERVIEW", parse_av_overview)):
+        for function, parser in (("EARNINGS_ESTIMATES", parse_av_estimates),):
             if not first:
                 time.sleep(CALL_GAP_SECONDS)
             first = False
@@ -326,7 +322,7 @@ def run_alphavantage(tickers, today):
 
 def main():
     p = argparse.ArgumentParser(description="Append analyst consensus snapshots (Yahoo, Alpha Vantage).")
-    p.add_argument("--source", default="all", choices=["all", "yahoo", "alphavantage"])
+    p.add_argument("--source", default="alphavantage", choices=["alphavantage", "yahoo", "all"])
     p.add_argument("--only", default="", help="comma-separated Yahoo symbols (default: all producers)")
     p.add_argument("--diagnose", action="store_true", help="show the Yahoo session steps and save nothing")
     a = p.parse_args()
@@ -352,7 +348,7 @@ def main():
         print(f"Yahoo: appended {n} new or changed values to {CONSENSUS_FILE.relative_to(REPO)}")
     if a.source in ("all", "alphavantage"):
         rows, failed = run_alphavantage(symbols, today)
-        attempts += 2 * sum(1 for s in symbols if s in AV_SYMBOLS)
+        attempts += sum(1 for s in symbols if s in AV_SYMBOLS)
         failures += [f"av/{s}" for s in failed]
         n = append_rows(CONSENSUS_AV_FILE, CONSENSUS_COLUMNS, CONSENSUS_KEY, rows, retrieved_at, ignore=("date",)) if rows else 0
         print(f"Alpha Vantage: appended {n} new or changed values to {CONSENSUS_AV_FILE.relative_to(REPO)}")
