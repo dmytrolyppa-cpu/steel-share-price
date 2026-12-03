@@ -1,6 +1,6 @@
 # Data manifest
 
-Generated 2026-12-03T10:37:12+00:00 by `scripts/fetch/`. Do not edit by hand.
+Generated 2026-12-03T13:28:50+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 ## Files
 
@@ -11,6 +11,8 @@ Generated 2026-12-03T10:37:12+00:00 by `scripts/fetch/`. Do not edit by hand.
 | products/products_daily.csv | 0 |  to  | - | `d7f5f5e5758917e8...` |
 | factors/factors_daily.csv | 33042 | 2015-01-01 to 2026-12-02 | 2026-12-02T11:57:32+00:00 | `43446cc0710077b0...` |
 | prices/crosscheck_alphavantage_daily.csv | 408 | 2026-07-09 to 2026-12-01 | 2026-12-02T10:58:41+00:00 | `fd7fc118da0d468e...` |
+| fundamentals/edgar_facts.csv | 14233 | 2009-07-30 to 2026-11-10 | 2026-12-03T12:38:56+00:00 | `7727368890c8cfbf...` |
+| fundamentals/edinet_facts.csv | 11370 | 2017-02-03 to 2026-11-09 | 2026-12-03T13:26:43+00:00 | `80c7801366f196b1...` |
 
 ## Sources
 
@@ -18,6 +20,8 @@ Generated 2026-12-03T10:37:12+00:00 by `scripts/fetch/`. Do not edit by hand.
 - **inputs/inputs_daily.csv**: FRED CSV endpoint (no key) for steel and scrap PPIs, gas/LNG/iron-ore series and Brent/WTI spot oil; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub (and HMS scrap CFR Turkey, latest day only), and adjusted closes for Warrior Met Coal (HCC, coking-coal proxy), Sims Ltd (SGM.AX, scrap proxy, dated in Sydney time) and the BDRY freight ETF; Sina Finance for Chinese futures, main contract close and open interest: Dalian coking coal, coke and iron ore, Shanghai hot-rolled coil and rebar; FRED for US iron and steel capacity utilisation and industrial production (Fed G.17); ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).
 - **products/products_daily.csv**: No free source configured yet. File holds the header only.
 - **factors/factors_daily.csv**: FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.
+- **fundamentals/edgar_facts.csv**: SEC EDGAR XBRL company facts API (no key; needs SEC_USER_AGENT with a contact). Selected us-gaap, ifrs-full and dei facts for NUE, STLD, CLF and MT as filed in 10-K, 10-Q, 20-F and 6-K reports; date = filing date.
+- **fundamentals/edinet_facts.csv**: Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.
 - **prices/crosscheck_alphavantage_daily.csv**: Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.
 
 ## Coverage: prices/shares_daily.csv
@@ -94,3 +98,19 @@ Generated 2026-12-03T10:37:12+00:00 by `scripts/fetch/`. Do not edit by hand.
 | MT | 102 | 2026-07-09 | 2026-12-01 |
 | NUE | 102 | 2026-07-09 | 2026-12-01 |
 | STLD | 102 | 2026-07-09 | 2026-12-01 |
+
+## Coverage: fundamentals/edgar_facts.csv
+
+| ticker | Rows | First | Last |
+|---|---|---|---|
+| CLF | 4259 | 2009-07-30 | 2026-10-20 |
+| MT | 934 | 2018-02-15 | 2026-03-06 |
+| NUE | 4234 | 2009-08-11 | 2026-11-10 |
+| STLD | 4806 | 2009-08-07 | 2026-10-23 |
+
+## Coverage: fundamentals/edinet_facts.csv
+
+| ticker | Rows | First | Last |
+|---|---|---|---|
+| 5401.T | 5667 | 2017-02-09 | 2026-11-09 |
+| 5411.T | 5703 | 2017-02-03 | 2026-11-06 |

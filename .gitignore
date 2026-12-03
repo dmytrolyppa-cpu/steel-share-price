@@ -11,6 +11,9 @@ __pycache__/
 data/raw/*.db
 *.pkl
 
+# Download caches (EDINET day lists and report zips)
+data/cache/
+
 # Rebuildable outputs
 data/processed/*
 !data/processed/.gitkeep

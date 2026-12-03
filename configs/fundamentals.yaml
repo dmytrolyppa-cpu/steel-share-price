@@ -1,0 +1,94 @@
+# Company financial statements (Stage 2 of the roadmap: point-in-time fundamentals).
+#
+# Read by scripts/fetch/fetch_fundamentals_edgar.py and fetch_fundamentals_edinet.py.
+# Raw facts are stored as filed, one row per fact and filing, dated by the filing date,
+# so a later panel can use only what was public at each date (and see restatements).
+
+producers:
+  # source: edgar (SEC XBRL company facts) or edinet (Japan FSA). The CIK is looked up from
+  # the SEC ticker list at run time; sec_ticker is the US ticker to look up.
+  NUE:       {source: edgar,  sec_ticker: NUE}
+  STLD:      {source: edgar,  sec_ticker: STLD}
+  CLF:       {source: edgar,  sec_ticker: CLF}
+  MT:        {source: edgar,  sec_ticker: MT}       # files 20-F (IFRS, annual); quarterly 6-K has no XBRL
+  5401.T:    {source: edinet, sec_code: "54010"}    # Nippon Steel; EDINET securities code (5 digits)
+  5411.T:    {source: edinet, sec_code: "54110"}    # JFE Holdings
+  # Not yet: POSCO Holdings and Hyundai Steel (OpenDART, needs OPENDART_API_KEY);
+  # thyssenkrupp and Salzgitter (annual ESEF reports only, no API).
+
+edgar:
+  # The SEC asks automated clients for a User-Agent with a name and contact email:
+  # set SEC_USER_AGENT in .env, for example  SEC_USER_AGENT=Your Name you@example.com
+  user_agent_env: SEC_USER_AGENT
+  pause_seconds: 0.3          # well under the SEC limit of 10 requests a second
+  # Concepts kept, by taxonomy. A canonical item lists candidates in order of preference;
+  # the panel builder picks the first one a company reports for each period. Everything
+  # here is stored; the inventory (data/processed/fundamentals/edgar_concepts.csv) lists
+  # every concept each company reports, to extend this list.
+  concepts:
+    us-gaap:
+      revenue: [Revenues, RevenueFromContractWithCustomerExcludingAssessedTax, SalesRevenueNet, SalesRevenueGoodsNet]
+      cost_of_sales: [CostOfGoodsAndServicesSold, CostOfRevenue, CostOfGoodsSold]
+      operating_income: [OperatingIncomeLoss]
+      pretax_income: [IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest,
+                      IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments]
+      net_income: [NetIncomeLoss]
+      interest_expense: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt]
+      d_and_a: [DepreciationDepletionAndAmortization, DepreciationAmortizationAndAccretionNet, DepreciationAndAmortization, Depreciation]
+      cfo: [NetCashProvidedByUsedInOperatingActivities]
+      capex: [PaymentsToAcquirePropertyPlantAndEquipment, PaymentsToAcquireProductiveAssets]
+      buybacks: [PaymentsForRepurchaseOfCommonStock]
+      dividends: [PaymentsOfDividendsCommonStock, PaymentsOfDividends]
+      eps_diluted: [EarningsPerShareDiluted]
+      shares_diluted: [WeightedAverageNumberOfDilutedSharesOutstanding]
+      shares_outstanding: [CommonStockSharesOutstanding]
+      assets: [Assets]
+      equity: [StockholdersEquity]
+      equity_incl_nci: [StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+      cash: [CashAndCashEquivalentsAtCarryingValue, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents]
+      st_investments: [ShortTermInvestments]
+      inventory: [InventoryNet]
+      debt_current: [LongTermDebtCurrent, DebtCurrent, ShortTermBorrowings, LongTermDebtAndCapitalLeaseObligationsCurrent]
+      debt_noncurrent: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt]
+    ifrs-full:
+      revenue: [Revenue]
+      cost_of_sales: [CostOfSales]
+      operating_income: [ProfitLossFromOperatingActivities]
+      pretax_income: [ProfitLossBeforeTax]
+      net_income: [ProfitLossAttributableToOwnersOfParent]
+      interest_expense: [InterestExpense, FinanceCosts]
+      d_and_a: [DepreciationAndAmortisationExpense, DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss]
+      cfo: [CashFlowsFromUsedInOperatingActivities]
+      capex: [PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities, PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets]
+      buybacks: [PaymentsToAcquireOrRedeemEntitysShares]
+      dividends: [DividendsPaidClassifiedAsFinancingActivities, DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities]
+      eps_diluted: [DilutedEarningsLossPerShare]
+      shares_diluted: [AdjustedWeightedAverageShares]
+      shares_outstanding: [NumberOfSharesOutstanding]
+      assets: [Assets]
+      equity: [EquityAttributableToOwnersOfParent]
+      equity_incl_nci: [Equity]
+      cash: [CashAndCashEquivalents]
+      inventory: [Inventories]
+      debt_current: [CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings, ShorttermBorrowings, CurrentPortionOfLongtermBorrowings]
+      debt_noncurrent: [NoncurrentPortionOfNoncurrentBorrowings, LongtermBorrowings]
+    dei:
+      shares_outstanding_cover: [EntityCommonStockSharesOutstanding]
+
+edinet:
+  key_env: EDINET_API_KEY      # in .env; never printed
+  pause_seconds: 0.5
+  # Filing windows to scan, as month-day ranges, each year from start_year. Nippon Steel and
+  # JFE have March year-ends: annual reports in late June, quarterly reports (until the
+  # Oct-Dec 2023 quarter) in early August, November and February, semi-annual reports
+  # (from the Apr-Sep 2024 half) in November. Use --all-days to scan every day instead.
+  start_year: 2015            # the API serves about ten years of lists, so in practice the scan starts ten years back
+  windows: [["02-01", "02-20"], ["06-15", "07-10"], ["08-01", "08-20"], ["11-01", "11-20"]]
+  # Annual, quarterly and semi-annual reports, and their amendments
+  doc_types: {"120": annual, "130": annual_amended, "140": quarterly, "150": quarterly_amended,
+              "160": semiannual, "170": semiannual_amended}
+  # Facts kept from each report's CSV: numeric values of these taxonomies, in contexts
+  # for the report's own period (no prior-year comparatives, no segment members).
+  element_prefixes: [jppfs_cor, jpigp_cor, jpcrp_cor, jpdei_cor]
+  contexts: [CurrentYearDuration, CurrentYearInstant, CurrentYTDDuration, CurrentQuarterDuration,
+             CurrentQuarterInstant, InterimDuration, InterimInstant, FilingDateInstant]
