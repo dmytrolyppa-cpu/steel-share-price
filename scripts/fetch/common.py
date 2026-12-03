@@ -67,12 +67,25 @@ CROSSCHECK_FILE = RAW / "prices" / "crosscheck_alphavantage_daily.csv"
 CROSSCHECK_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "volume", "retrieved_at"]
 CROSSCHECK_KEY = ["date", "ticker"]
 
+# Company financial statements: one row per fact and filing, dated by the filing date
+# ("date"), so a panel can use only what was public at each date. See configs/fundamentals.yaml.
+EDGAR_FILE = RAW / "fundamentals" / "edgar_facts.csv"
+EDGAR_COLUMNS = ["date", "ticker", "cik", "taxonomy", "concept", "unit", "start", "end", "value",
+                 "accn", "form", "fy", "fp", "frame", "retrieved_at"]
+EDGAR_KEY = ["ticker", "taxonomy", "concept", "unit", "start", "end", "accn"]
+EDINET_FILE = RAW / "fundamentals" / "edinet_facts.csv"
+EDINET_COLUMNS = ["date", "ticker", "doc_id", "doc_type", "doc_type_code", "period_start", "period_end",
+                  "submit_datetime", "element", "context", "unit", "value", "item_name", "retrieved_at"]
+EDINET_KEY = ["ticker", "doc_id", "element", "context", "unit"]
+
 # Shown in MANIFEST.md. Update when a source changes.
 SOURCE_NOTES = {
     "prices/shares_daily.csv": "Yahoo Finance chart endpoint (unofficial, no key). Daily OHLC, adj_close and volume for 10 producers.",
     "inputs/inputs_daily.csv": "FRED CSV endpoint (no key) for steel and scrap PPIs, gas/LNG/iron-ore series and Brent/WTI spot oil; Yahoo Finance futures for HRC, iron ore, TTF and Henry Hub (and HMS scrap CFR Turkey, latest day only), and adjusted closes for Warrior Met Coal (HCC, coking-coal proxy), Sims Ltd (SGM.AX, scrap proxy, dated in Sydney time) and the BDRY freight ETF; Sina Finance for Chinese futures, main contract close and open interest: Dalian coking coal, coke and iron ore, Shanghai hot-rolled coil and rebar; FRED for US iron and steel capacity utilisation and industrial production (Fed G.17); ENTSO-E Transparency Platform for DE-LU and FR day-ahead power (needs ENTSOE_TOKEN).",
     "products/products_daily.csv": "No free source configured yet. File holds the header only.",
     "factors/factors_daily.csv": "FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.",
+    "fundamentals/edgar_facts.csv": "SEC EDGAR XBRL company facts API (no key; needs SEC_USER_AGENT with a contact). Selected us-gaap, ifrs-full and dei facts for NUE, STLD, CLF and MT as filed in 10-K, 10-Q, 20-F and 6-K reports; date = filing date.",
+    "fundamentals/edinet_facts.csv": "Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.",
     "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",
 }
 
@@ -91,8 +104,10 @@ def _is_transient(exc):
     return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
 
 
-def http_get(url):
-    headers = {} if "stlouisfed.org" in url else {"User-Agent": UA}
+def http_get(url, headers=None):
+    """GET with retries. headers replaces the default User-Agent (the SEC needs its own)."""
+    if headers is None:
+        headers = {} if "stlouisfed.org" in url else {"User-Agent": UA}
     req = urllib.request.Request(url, headers=headers)
     for attempt in range(RETRIES + 1):
         try:
@@ -190,6 +205,8 @@ def write_manifest():
         ("products/products_daily.csv", PRODUCT_FILE, "series"),
         ("factors/factors_daily.csv", FACTOR_FILE, "series"),
         ("prices/crosscheck_alphavantage_daily.csv", CROSSCHECK_FILE, "ticker"),
+        ("fundamentals/edgar_facts.csv", EDGAR_FILE, "ticker"),
+        ("fundamentals/edinet_facts.csv", EDINET_FILE, "ticker"),
     ]
     out = [
         "# Data manifest",

@@ -10,6 +10,8 @@ inconsistency (high < low, close outside high/low, non-positive price),
 non-positive FX rate or index level in the factors file.
 Rows listed in configs/validation.yaml are accepted for the close-outside-range
 rule only, and each one is reported as a warning. Raw files are never edited.
+Fundamentals (edgar_facts.csv, edinet_facts.csv, if present): header, duplicate version,
+dates and numbers.
 Warnings (exit 0): accepted exceptions, unused exceptions, stale series, large
 calendar gaps, a ticker missing many dates that other tickers have.
 """
@@ -28,6 +30,14 @@ PRODUCTS = REPO / "data" / "raw" / "products" / "products_daily.csv"
 FACTORS = REPO / "data" / "raw" / "factors" / "factors_daily.csv"
 CROSS = REPO / "data" / "raw" / "prices" / "crosscheck_alphavantage_daily.csv"
 EXCEPTIONS_FILE = REPO / "configs" / "validation.yaml"
+EDGAR = REPO / "data" / "raw" / "fundamentals" / "edgar_facts.csv"
+EDINET = REPO / "data" / "raw" / "fundamentals" / "edinet_facts.csv"
+EDGAR_COLUMNS = ["date", "ticker", "cik", "taxonomy", "concept", "unit", "start", "end", "value",
+                 "accn", "form", "fy", "fp", "frame", "retrieved_at"]
+EDGAR_KEY = ["ticker", "taxonomy", "concept", "unit", "start", "end", "accn"]
+EDINET_COLUMNS = ["date", "ticker", "doc_id", "doc_type", "doc_type_code", "period_start", "period_end",
+                  "submit_datetime", "element", "context", "unit", "value", "item_name", "retrieved_at"]
+EDINET_KEY = ["ticker", "doc_id", "element", "context", "unit"]
 
 PRICE_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "adj_close", "volume", "retrieved_at"]
 CROSS_COLUMNS = ["date", "ticker", "open", "high", "low", "close", "volume", "retrieved_at"]
@@ -112,6 +122,28 @@ def check_duplicates(rows, key, name):
         if k in seen:
             err(f"{name}: duplicate version {k}")
         seen.add(k)
+
+
+def check_facts(rows, name, date_cols):
+    """Fundamentals: filing date and period dates parse, value is a number, end not after filing."""
+    bad = 0
+    for r in rows:
+        try:
+            filed = parse_date(r["date"])
+            for c in date_cols:
+                if r[c]:
+                    parse_date(r[c])
+            float(r["value"])
+        except (ValueError, KeyError):
+            bad += 1
+            if bad <= 5:
+                err(f"{name}: bad date or value in {dict((k, r.get(k)) for k in ['date', 'ticker', 'value'] + date_cols)}")
+            continue
+        end = r.get("end") or r.get("period_end")
+        if end and parse_date(end) > filed + dt.timedelta(days=400):
+            warn(f"{name}: period end {end} long after filing {r['date']} ({r['ticker']})")
+    if bad > 5:
+        err(f"{name}: {bad} rows with a bad date or value in total")
 
 
 def check_prices(rows):
@@ -247,6 +279,17 @@ def main():
             latest = latest_versions(rows, ["date", "series"])
             check_freshness_and_gaps(latest, 1, label, today)
             print(f"{label}: {len(rows)} rows, {len({r['series'] for r in rows})} series")
+
+    for path, label, columns, key, date_cols in [
+            (EDGAR, "edgar facts", EDGAR_COLUMNS, EDGAR_KEY, ["start", "end"]),
+            (EDINET, "edinet facts", EDINET_COLUMNS, EDINET_KEY, ["period_start", "period_end"])]:
+        if not path.exists():
+            continue                    # optional: created by the fundamentals fetchers
+        rows = read(path, columns)
+        if rows:
+            check_duplicates(rows, key, label)
+            check_facts(rows, label, date_cols)
+            print(f"{label}: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
 
     for msg in accepted:
         warn(msg)

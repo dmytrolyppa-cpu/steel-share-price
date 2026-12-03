@@ -12,6 +12,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 - **Analysis:** Stage 1 done (2026-12-02): `stage1_correlations.py`. Findings below.
 - **Stage 2:** done 2026-12-02 (`stage2_econometrics.py`, statsmodels and linearmodels). Findings below. Spot-checked against an independent numpy computation: factor betas and Newey-West errors, panel coefficients and a VAR impulse response match to four decimals.
 - **Modelling:** Stage 0 done (2026-12-02): `build_panel.py` builds aligned daily and weekly return panels with a quality report, and `stationarity.py` runs ADF/KPSS. Stage 3 (predictive models) is paused: Stage 2 found no weekly predictability, so new information comes first (see "Roadmap").
+- **Fundamentals (roadmap step 2, in progress, 2026-12-03):** fetchers for SEC EDGAR (NUE, STLD, CLF, MT) and EDINET (Nippon Steel, JFE) store facts as filed, dated by filing date, in `data/raw/fundamentals/`. Next: the point-in-time panel builder, once the element inventories are checked. Korea waits for an OpenDART key.
 - **Stage 2b:** done 2026-12-03 (`stage2b_steel_economics.py`, `stage2b_hrc_lead.py`). Chinese steel futures, margin spreads and US steel utilisation in the fetch and the panel. Findings below; one robust lead (Chinese HRC, one month). Dashboard section added.
 
 ## Roadmap (agreed 2026-12-03)
@@ -19,7 +20,7 @@ The pipeline fetches free market data for ten steel producers and their inputs, 
 Stage 2 showed that weekly input moves are priced within the week, so a faster price series will not help. New data has to bring slower information (financial statements), expectations and positioning (sentiment), or a better measure of steel economics than raw input returns (margins). These work at 1-12 month horizons, so the target horizon moves to months.
 
 1. **Steel economics (Stage 2b, done 2026-12-03).** Chinese steel and raw-material futures (SHFE HRC and rebar, DCE iron ore and coke), margin proxies (China blast-furnace margin, US HRC over iron ore, US steel PPI over scrap PPI) and US steel capacity utilisation and production (Fed G.17). Retest Stage 2 weekly; test whether margins and activity predict 1-, 3- and 6-month returns, in and out of sample.
-2. **Point-in-time fundamentals panel.** Quarterly financial statements dated by filing date: SEC EDGAR (NUE, STLD, CLF; MT files 20-F), OpenDART (POSCO, Hyundai Steel; free key), EDINET (Nippon Steel, JFE; free key). thyssenkrupp and Salzgitter: annual ESEF reports only. Features: P/B, EV/EBITDA, FCF yield, net debt/EBITDA, ROIC, margin trend, buyback yield, simple earnings surprise (versus the same quarter a year earlier). Reverse DCF / normalised value instead of a hand-built DCF.
+2. **Point-in-time fundamentals panel (in progress).** Quarterly financial statements dated by filing date: SEC EDGAR (NUE, STLD, CLF; MT files 20-F), OpenDART (POSCO, Hyundai Steel; free key), EDINET (Nippon Steel, JFE; free key). thyssenkrupp and Salzgitter: annual ESEF reports only. Features: P/B, EV/EBITDA, FCF yield, net debt/EBITDA, ROIC, margin trend, buyback yield, simple earnings surprise (versus the same quarter a year earlier). Reverse DCF / normalised value instead of a hand-built DCF.
 3. **Margins and earnings (middle step).** Model each producer's reported margins and earnings from input prices and spreads (inputs -> spread -> earnings), before asking about share prices. Then test whether the market absorbs spread-implied earnings with a delay, for example whether the gap between spread-implied and reported earnings predicts returns after results. Needs step 2; can start with the three US producers from EDGAR.
 4. **Market risk indicators** as regime controls: VIX, high-yield credit spread, term spread (FRED).
 5. **Start saving consensus-estimate snapshots** (Yahoo, current consensus only, no history) so that a revision history builds up, as for the CME Turkish scrap futures.
@@ -49,6 +50,9 @@ Deferred: a full hand-built DCF, news text (GDELT), earnings-call transcripts, a
 - Secrets go in `.env` in the repo root (git-ignored, loaded by `common.py`):
   - `ENTSOE_TOKEN`: the two EU power series (set on the laptop)
   - `ALPHAVANTAGE_API_KEY`: the cross-check (set on the laptop)
+  - `EDINET_API_KEY`: Japanese financial statements (set on the laptop, 2026-12-03)
+  - `SEC_USER_AGENT`: name and contact email the SEC requires from automated clients (no key)
+  - `OPENDART_API_KEY`: Korean financial statements (not yet)
   - The FRED series do not need a key. They use FRED's public CSV endpoint.
 - Shell environment variables take priority over the file.
 - `gh` (GitHub CLI) is installed and logged in on the laptop with the `repo` and `workflow` scopes. The refresh script needs it.
@@ -61,6 +65,9 @@ Deferred: a full hand-built DCF, news text (GDELT), earnings-call transcripts, a
 | `.github/workflows/validate.yml` | GitHub check `check_data`: runs `check_data.py` on every PR to `main` |
 | `scripts/fetch/common.py` | Shared helpers: append-only writes with `retrieved_at`, retries with backoff for HTTP 429, 5xx and network errors, the 30% failure threshold, the manifest writer, and the `.env` loader. Sends no custom User-Agent to FRED |
 | `scripts/fetch/fetch_prices.py` | Yahoo Finance daily OHLC, adj_close and volume for 10 producers. Exit 2 if some fail, 3 if more than 30% fail |
+| `scripts/fetch/fetch_fundamentals_edgar.py` | SEC XBRL company facts for NUE, STLD, CLF, MT: configured concepts, every period and filing, to `data/raw/fundamentals/edgar_facts.csv`; concept inventory and coverage in `data/processed/fundamentals/`. Needs `SEC_USER_AGENT` |
+| `scripts/fetch/fetch_fundamentals_edinet.py` | EDINET API v2 for Nippon Steel and JFE: annual, quarterly and semi-annual reports found in the filing windows (or `--all-days`), CSV version, numeric consolidated current-period facts to `data/raw/fundamentals/edinet_facts.csv`; document list and element inventory in `data/processed/fundamentals/`. Day lists and zips cached in `data/cache/edinet/` (git-ignored). Needs `EDINET_API_KEY` |
+| `configs/fundamentals.yaml` | Which producers come from which source, the EDGAR concepts kept (canonical items with candidate concepts), the EDINET filing windows, document types, taxonomies and contexts |
 | `scripts/fetch/fetch_inputs.py` | FRED, Yahoo futures, Sina (Chinese futures) and ENTSO-E day-ahead power series. Same exit codes (open-interest series not counted for the 30% rule). `--only name1,name2` fetches selected series, for trying a new one |
 | `scripts/fetch/fetch_factors.py` | FX (Fed H.10 via FRED, plus Yahoo cross-check) and regional indices (Yahoo) into `data/raw/factors/factors_daily.csv`. Yahoo bars dated in exchange time. Same exit codes |
 | `scripts/validate/compare_fx.py` | Compares Yahoo FX with H.10, flags differences over 1.5% and a one-day dating shift. Writes `data/processed/fx_crosscheck_report.csv`. Report only |
@@ -125,6 +132,8 @@ Deferred: a full hand-built DCF, news text (GDELT), earnings-call transcripts, a
 | China HRC and rebar futures | Sina Finance, SHFE main contracts HC0 and RB0: close and open interest | Daily | CNY/t; contracts |
 | China iron ore and coke futures | Sina Finance, DCE main contracts I0 and J0: close and open interest | Daily | CNY/t; contracts |
 | US capacity utilisation and industrial production, iron and steel products | FRED (CAPUTLG3311A2S, IPG3311A2S; Fed G.17) | Monthly, revised | Percent; index 2017=100 |
+| Company financial statements, US producers and MT | SEC EDGAR XBRL company facts (10-K, 10-Q; MT 20-F annual and 6-K half-year from 2018) | Quarterly (MT half-yearly), as filed | Reporting currency |
+| Company financial statements, Nippon Steel and JFE | EDINET API v2, CSV version of annual, quarterly (to Oct-Dec 2023) and semi-annual (from Apr-Sep 2024) reports | Quarterly, then half-yearly, as filed | JPY |
 | Steel products outside China and the CME HRC future (rebar, billets, slabs, pig iron) | None yet | n/a | n/a |
 | USD/KRW, USD/JPY, EUR/USD (primary) | FRED, Fed H.10 (DEXKOUS, DEXJPUS, DEXUSEU) | Daily, published weekly | KRW/USD, JPY/USD, USD/EUR |
 | USD/KRW, USD/JPY, EUR/USD (cross-check) | Yahoo (KRW=X, JPY=X, EURUSD=X) | Daily | Same as H.10 |
@@ -165,6 +174,7 @@ At 45 days, the three September-release series are treated as available six days
 
 | Date | Change |
 | --- | --- |
+| 2026-12-03 | Fundamentals fetchers: `fetch_fundamentals_edgar.py`, `fetch_fundamentals_edinet.py`, `configs/fundamentals.yaml`; raw files `data/raw/fundamentals/edgar_facts.csv` and `edinet_facts.csv` (filing-dated facts); `http_get` takes optional headers; validator checks the fundamentals files; `data/cache/` git-ignored |
 | 2026-12-03 | Stage 2b closed: `keep` dates for Chinese HRC and rebar (2016-05-09 HRC, 2020-02-03, 2024-09-30), `stage2b_hrc_lead.py` (robustness of the Chinese HRC lead, timing rule), `export_stage2b_dashboard.py` and a Stage 2b dashboard section; findings recorded |
 | 2026-12-03 | Stage 3 paused; roadmap recorded (steel economics, fundamentals, margins and earnings, risk indicators, consensus snapshots, then Stage 3 at a monthly horizon) |
 | 2026-12-03 | Stage 2b: SHFE HRC and rebar, DCE iron ore and coke (Sina, close and open interest) and Fed G.17 steel utilisation and production added to `fetch_inputs.py` (with `--only`); panel gets the four futures (size-based rolls) and `spread_series` levels (China HRC and rebar margins, US HRC over iron ore); `stage2b_steel_economics.py` |
@@ -246,6 +256,8 @@ Decide these first. Each one changes the model:
 6. **Coverage.** Check `data/MANIFEST.md` for the date range of each series. The monthly series start later than the prices, and the first rows are dropped.
 
 ## Known gaps and risks
+
+- Fundamentals: ArcelorMittal's structured data come with its annual 20-F and its half-year 6-K (from 2018); its first- and third-quarter releases have none, so MT is half-yearly. Nucor reports no operating income line (to be derived), and MT's buybacks use another concept (to be added from the inventory). Japan stopped quarterly reports from April 2024: the EDINET API serves only about the last ten years of filings (older dates answer 404), so Nippon Steel and JFE start with filings from December 2016 (a 2015-2016 history would need another source); they are quarterly to the October-December 2023 quarter and half-yearly after (the first and third quarters now appear only in exchange earnings releases, which are not fetched). POSCO and Hyundai Steel wait for an OpenDART key; thyssenkrupp and Salzgitter have annual ESEF reports only.
 
 - Coking coal and freight use stand-ins, not benchmarks. Dalian coking coal (Sina, unofficial endpoint, CNY, Chinese domestic market) is a real price; Warrior Met Coal (HCC) and BDRY are traded securities, so part of their link to steel shares is general market mood. A Platts, Argus or SGX coking coal series, or the Baltic indices, would need a paid source.
 - Dalian coking coal rolls are found by size (more than 6 robust standard deviations), not by date. Check the list in `panel_quality.md` against the open-interest change after each change of rule.

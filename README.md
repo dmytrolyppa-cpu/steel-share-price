@@ -21,6 +21,8 @@ Status (2026-12-03): the data pipeline runs daily through a pull request. Stages
 - `scripts/validate/check_data.py`: sanity checks after every update
 - `scripts/validate/compare_sources.py`: compares Yahoo and Alpha Vantage closes, writes `data/processed/crosscheck_report.csv`
 - `scripts/fetch/fetch_factors.py`: FX rates and regional indices
+- `scripts/fetch/fetch_fundamentals_edgar.py`, `fetch_fundamentals_edinet.py`: company financial statements as filed (see "Fundamentals")
+- `configs/fundamentals.yaml`: sources, concepts and filing windows for the fundamentals fetchers
 - `scripts/validate/compare_fx.py`: compares Yahoo FX with H.10 rates and checks the dating, writes `data/processed/fx_crosscheck_report.csv`
 - `scripts/features/build_features.py`: raw to processed (first version, wide table)
 - `scripts/features/build_panel.py`: Stage 0 return panel, daily and weekly, plus a quality report
@@ -46,6 +48,8 @@ Put the keys in a `.env` file in the repo root, one `KEY=value` per line:
 ```
 ENTSOE_TOKEN=...            # EU power series (free token from the ENTSO-E platform)
 ALPHAVANTAGE_API_KEY=...    # cross-check (free key from alphavantage.co)
+EDINET_API_KEY=...          # Japanese financial statements (free key from the EDINET API site)
+SEC_USER_AGENT=Name email   # not a key: the SEC asks automated clients for a name and contact email
 ```
 The file is git-ignored, and `common.py` loads it when the fetch scripts start. A variable already set in the environment takes priority over the file. The FRED series need no key. Never commit `.env` or paste its contents into chat.
 
@@ -174,6 +178,13 @@ Outputs in `data/processed/stage2b/` (git-ignored): `coverage.csv`, `weekly_fact
 - **Monthly predictive tests:** producer returns summed by calendar month. Targets: the log return over the next 1, 3 and 6 months, raw or in excess of a 36-month beta times the regional market. Predictors known at the end of month t: spread levels, their deviation from a 12-month average and 3-month change; the US steel PPI over scrap PPI ratio; 1- and 3-month returns of the Chinese futures; US steel capacity utilisation and production; the US steel PPI 3-month change. One predictor at a time, z-scored, pooled with producer fixed effects and Driscoll-Kraay errors, for all regions and by region.
 - **Chinese HRC lead** (`stage2b_hrc_lead.py`, outputs `hrc_lead*` in the same folder): the monthly result by period, region and producer and with controls; weekly windows (1-13 weeks of HRC against the next 1-13 weeks of returns); the 4-week test for ten inputs; which part of the month the signal and the response come from; and a timing rule with no fitted parameters (long/flat, long/short, market-hedged; costs 0, 10 and 25 bps per side).
 - **Out of sample:** the same regressions on an expanding window, refit monthly with a gap equal to the horizon, forecasts from 2020-01; out-of-sample R² against each producer's historical mean and against zero, Clark-West test, Benjamini-Hochberg adjusted.
+
+## Fundamentals (in progress)
+```bash
+python3 scripts/fetch/fetch_fundamentals_edgar.py      # NUE, STLD, CLF, MT; needs SEC_USER_AGENT
+python3 scripts/fetch/fetch_fundamentals_edinet.py     # Nippon Steel, JFE; needs EDINET_API_KEY
+```
+Raw facts go to `data/raw/fundamentals/` (append-only, one row per fact and filing, `date` = filing date, so a panel can use only what was public at each date and see restatements). Inventories go to `data/processed/fundamentals/`: `edgar_concepts.csv` and `edgar_coverage.csv` (which concepts each company reports), `edinet_documents.csv` and `edinet_elements.csv` (reports found and the elements they carry). The EDINET fetcher scans the filing windows in `configs/fundamentals.yaml` (about 800 day lists on the first run, the last ten years the API serves, then only recent days; `--all-days` scans every day) and caches downloads in `data/cache/edinet/`.
 
 ## Known gaps
 - **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):
