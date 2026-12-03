@@ -11,7 +11,8 @@ non-positive FX rate or index level in the factors file.
 Rows listed in configs/validation.yaml are accepted for the close-outside-range
 rule only, and each one is reported as a warning. Raw files are never edited.
 Fundamentals (edgar_facts.csv, edinet_facts.csv, if present): header, duplicate version,
-dates and numbers.
+dates and numbers. Filing list (edgar_filings.csv, if present): header, duplicate version,
+dates and a non-empty form.
 Warnings (exit 0): accepted exceptions, unused exceptions, stale series, large
 calendar gaps, a ticker missing many dates that other tickers have.
 """
@@ -32,6 +33,10 @@ CROSS = REPO / "data" / "raw" / "prices" / "crosscheck_alphavantage_daily.csv"
 EXCEPTIONS_FILE = REPO / "configs" / "validation.yaml"
 EDGAR = REPO / "data" / "raw" / "fundamentals" / "edgar_facts.csv"
 EDINET = REPO / "data" / "raw" / "fundamentals" / "edinet_facts.csv"
+FILINGS = REPO / "data" / "raw" / "fundamentals" / "edgar_filings.csv"
+FILINGS_COLUMNS = ["date", "ticker", "cik", "accn", "form", "items", "report_date", "acceptance_datetime",
+                   "primary_document", "primary_doc_description", "retrieved_at"]
+FILINGS_KEY = ["ticker", "accn"]
 EDGAR_COLUMNS = ["date", "ticker", "cik", "taxonomy", "concept", "unit", "start", "end", "value",
                  "accn", "form", "fy", "fp", "frame", "retrieved_at"]
 EDGAR_KEY = ["ticker", "taxonomy", "concept", "unit", "start", "end", "accn"]
@@ -144,6 +149,24 @@ def check_facts(rows, name, date_cols):
             warn(f"{name}: period end {end} long after filing {r['date']} ({r['ticker']})")
     if bad > 5:
         err(f"{name}: {bad} rows with a bad date or value in total")
+
+
+def check_filings(rows):
+    """Filing list: filing date and report date parse, form present."""
+    bad = 0
+    for r in rows:
+        try:
+            parse_date(r["date"])
+            if r["report_date"]:
+                parse_date(r["report_date"])
+            if not r["form"] or not r["accn"]:
+                raise ValueError("empty form or accession")
+        except (ValueError, KeyError):
+            bad += 1
+            if bad <= 5:
+                err(f"edgar filings: bad row {dict((k, r.get(k)) for k in ['date', 'ticker', 'accn', 'form'])}")
+    if bad > 5:
+        err(f"edgar filings: {bad} bad rows in total")
 
 
 def check_prices(rows):
@@ -290,6 +313,13 @@ def main():
             check_duplicates(rows, key, label)
             check_facts(rows, label, date_cols)
             print(f"{label}: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
+
+    if FILINGS.exists():                # optional: created by fetch_filings_edgar.py
+        rows = read(FILINGS, FILINGS_COLUMNS)
+        if rows:
+            check_duplicates(rows, FILINGS_KEY, "edgar filings")
+            check_filings(rows)
+            print(f"edgar filings: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
 
     for msg in accepted:
         warn(msg)

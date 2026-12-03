@@ -22,6 +22,8 @@ Status (2026-12-03): the data pipeline runs daily through a pull request. Stages
 - `scripts/validate/compare_sources.py`: compares Yahoo and Alpha Vantage closes, writes `data/processed/crosscheck_report.csv`
 - `scripts/fetch/fetch_factors.py`: FX rates and regional indices
 - `scripts/fetch/fetch_fundamentals_edgar.py`, `fetch_fundamentals_edinet.py`: company financial statements as filed (see "Fundamentals")
+- `scripts/fetch/fetch_filings_edgar.py`: SEC filing list (8-K items, 6-K, 10-Q, 10-K, 20-F), to date earnings releases
+- `configs/margins.yaml`, `scripts/analysis/margins_earnings.py`: roadmap step 3, earnings from input prices and returns after results (see "Margins and earnings")
 - `configs/fundamentals.yaml`: sources, concepts and filing windows for the fundamentals fetchers
 - `scripts/validate/compare_fx.py`: compares Yahoo FX with H.10 rates and checks the dating, writes `data/processed/fx_crosscheck_report.csv`
 - `scripts/features/build_features.py`: raw to processed (first version, wide table)
@@ -192,7 +194,23 @@ Outputs in `data/processed/fundamentals/` (rebuilt each run): `fundamentals_long
 
 Rules: single periods are differences of year-to-date figures (Q4 = year less nine months; second half = year less first half); twelve-month flows are a reported annual figure or single periods that tile twelve months exactly; values are as first reported, so restatements never reach earlier dates; a report counts from the trading day after its filing date; flows older than about 15 months and balances older than about 10 months are dropped; share counts are put on today's basis across splits, matching the split-adjusted close. Nucor has no operating income line (pretax income plus interest expense is used). Japanese share counts before 2019 are estimated as net income over basic EPS.
 
+Release dates: `python3 scripts/fetch/fetch_filings_edgar.py` stores the SEC filing list for NUE, STLD, CLF and MT in `data/raw/fundamentals/edgar_filings.csv` (append-only, one row per filing, `date` = filing date, with the 8-K item numbers and the acceptance time; needs `SEC_USER_AGENT`). A US earnings release is the first 8-K under Item 2.02 after the period end. A summary by company, form and year goes to `data/processed/fundamentals/edgar_filings_summary.csv`.
+
 Raw facts go to `data/raw/fundamentals/` (append-only, one row per fact and filing, `date` = filing date, so a panel can use only what was public at each date and see restatements). Inventories go to `data/processed/fundamentals/`: `edgar_concepts.csv` and `edgar_coverage.csv` (which concepts each company reports), `edinet_documents.csv` and `edinet_elements.csv` (reports found and the elements they carry). The EDINET fetcher scans the filing windows in `configs/fundamentals.yaml` (about 800 day lists on the first run, the last ten years the API serves, then only recent days; `--all-days` scans every day) and caches downloads in `data/cache/edinet/`.
+
+## Margins and earnings (roadmap step 3)
+```bash
+python3 scripts/fetch/fetch_filings_edgar.py           # release dates (once per reporting season)
+python3 scripts/analysis/margins_earnings.py
+```
+Settings in `configs/margins.yaml`; outputs in `data/processed/margins/` (git-ignored): `periods.csv`, `events.csv`, `insample_fit.csv`, `downweighted.csv`, `earnings_oos.csv`, `earnings_oos_summary.csv`, `returns_events.csv`, `returns_tests.csv`, `inputs_coverage.csv`, `summary.md`, `errors.txt`, `oos_<ticker>.png`. US producers, quarterly; numpy, pandas, scipy, pyyaml (matplotlib for the charts).
+
+- **Target:** single-quarter EBITDA (operating income + D&A, as first reported) over the average revenue of the four previous quarters. Implied EBITDA = forecast x that average, known in advance. CLF from Q1 2022, the first quarter whose four trailing quarters all follow its 2020 steel acquisitions.
+- **Inputs:** a price leg and a cost leg per producer, averaged over the producer's own fiscal period and shifted back 0, 1 or 2 months. `fut` (primary): CME HRC in USD/t with the US scrap PPI (NUE, STLD) or Dalian coke (CLF); `ppi`: the US steel mill PPI as the price leg. Monthly PPIs count as known 45 days after the 1st of the month; at a forecast date the unknown rest of a period takes the last known value.
+- **Forms:** levels (robust Huber fit of y on the two legs), changes (quarter-on-quarter change of y on the legs' changes, no intercept) and combo (their mean). The lag is chosen inside each training window.
+- **No look-ahead:** a forecast on date d is fitted only on quarters whose results were public by d (release date from the filing list, else the 10-Q/10-K date), with prices dated before d. Expanding window, at least 16 quarters (CLF 12).
+- **Earnings test:** forecasts at each period end and at the previous quarter's release, against last quarter, the same quarter a year earlier and an AR(1): out-of-sample R², mean absolute error ratio, Diebold-Mariano (one-sided, small-sample correction).
+- **Returns tests:** excess log return over beta x S&P 500 (beta from the 252 trading days before). H2 (primary): implied EBITDA change for the next quarter at a release, as % of market cap, against the return from day +2 to two days before the next release (at most 63 days). H1: implied change at the period end against the return through day +1 of the release. H3: reported minus implied at the release, same window as H2. Pooled, errors clustered by calendar quarter, Benjamini-Hochberg across the tests.
 
 ## Known gaps
 - **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):

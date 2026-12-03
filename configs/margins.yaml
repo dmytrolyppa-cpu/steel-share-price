@@ -1,0 +1,48 @@
+# Settings for scripts/analysis/margins_earnings.py (roadmap step 3: margins and earnings).
+# Change a value here, not in the script. See README.md, "Margins and earnings".
+#
+# Target: quarterly EBITDA (operating income + D&A, single quarter, as first reported)
+# divided by the average revenue of the four previous quarters ("EBITDA on trailing
+# sales"). Implied EBITDA in money = forecast x that average, which is known in advance.
+#
+# Each producer has a price leg and a cost leg per model. Inputs are averaged over the
+# producer's own fiscal period, shifted back by a lag of 0, 1 or 2 months; the lag is
+# chosen inside each training window (lowest in-sample mean absolute residual).
+
+# Input series: raw name in data/raw/inputs/inputs_daily.csv, a multiplier for unit
+# conversion, and for monthly series the publication lag (days after the 1st of the month;
+# same values as configs/panel.yaml).
+inputs:
+  hrc_usd_t:         {raw: us_hrc_futures,   freq: daily,   scale: 1.10231, unit: "USD/t (CME HRC, USD per short ton x 1.10231)"}
+  coke_dce:          {raw: coke_dce,         freq: daily,   scale: 1.0,     unit: "CNY/t (Dalian coke, main contract)"}
+  us_scrap_ppi:      {raw: us_scrap_ppi,     freq: monthly, scale: 1.0,     lag_days: 45, unit: "index (US iron and steel scrap PPI)"}
+  us_steel_mill_ppi: {raw: us_steel_mill_ppi, freq: monthly, scale: 1.0,    lag_days: 45, unit: "index (US steel mill products PPI)"}
+
+# Models: name -> [price leg, cost leg]. "fut" is primary (timely daily HRC); "ppi" uses the
+# monthly steel PPI as the price leg and reaches back further when the PPI history does.
+producers:
+  NUE:  {route: EAF, market: idx_us_sp500, first_period: "2007-01-01",
+         models: {fut: [hrc_usd_t, us_scrap_ppi], ppi: [us_steel_mill_ppi, us_scrap_ppi]}}
+  STLD: {route: EAF, market: idx_us_sp500, first_period: "2007-01-01",
+         models: {fut: [hrc_usd_t, us_scrap_ppi], ppi: [us_steel_mill_ppi, us_scrap_ppi]}}
+  # Cleveland-Cliffs was mainly an iron-ore miner until it bought AK Steel (March 2020) and
+  # ArcelorMittal USA (December 2020). It owns its iron ore, so coke is the cost leg. The
+  # first quarter whose four trailing quarters are all after both deals is Q1 2022.
+  CLF:  {route: BF, market: idx_us_sp500, first_period: "2022-01-01", min_train: 12,
+         models: {fut: [hrc_usd_t, coke_dce], ppi: [us_steel_mill_ppi, coke_dce]}}
+
+lags_months: [0, 1, 2]
+min_train: 16              # quarters in the training window before the first forecast
+huber_c: 1.345             # robust (Huber) fit; quarters it down-weights are listed
+
+# Forms: levels (y = a + b1 price + b2 cost), changes (y_t - y_t-1 = b1 dprice + b2 dcost,
+# no intercept; nests "same as last quarter"), combo (mean of the two forecasts).
+primary: {model: fut, form: combo}
+
+# Returns after results (US, from the first share price in the raw file)
+returns:
+  beta_days: 252           # trailing window for the market beta, ending before the event
+  beta_min_days: 120
+  drift_max_days: 63       # H2/H3 window ends 2 trading days before the next release, at most this long
+  drift_min_days: 20       # shorter windows (the latest release) are left out
+  event_window: 75         # days after period end in which an Item 2.02 8-K is accepted as the release

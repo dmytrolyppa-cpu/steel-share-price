@@ -73,6 +73,11 @@ EDGAR_FILE = RAW / "fundamentals" / "edgar_facts.csv"
 EDGAR_COLUMNS = ["date", "ticker", "cik", "taxonomy", "concept", "unit", "start", "end", "value",
                  "accn", "form", "fy", "fp", "frame", "retrieved_at"]
 EDGAR_KEY = ["ticker", "taxonomy", "concept", "unit", "start", "end", "accn"]
+# Filing list (form, filing date, 8-K items, acceptance time): dates earnings releases.
+EDGAR_FILINGS_FILE = RAW / "fundamentals" / "edgar_filings.csv"
+EDGAR_FILINGS_COLUMNS = ["date", "ticker", "cik", "accn", "form", "items", "report_date", "acceptance_datetime",
+                         "primary_document", "primary_doc_description", "retrieved_at"]
+EDGAR_FILINGS_KEY = ["ticker", "accn"]
 EDINET_FILE = RAW / "fundamentals" / "edinet_facts.csv"
 EDINET_COLUMNS = ["date", "ticker", "doc_id", "doc_type", "doc_type_code", "period_start", "period_end",
                   "submit_datetime", "element", "context", "unit", "value", "item_name", "retrieved_at"]
@@ -85,6 +90,7 @@ SOURCE_NOTES = {
     "products/products_daily.csv": "No free source configured yet. File holds the header only.",
     "factors/factors_daily.csv": "FX: Fed H.10 noon NY rates via FRED CSV endpoint (no key; published weekly), plus Yahoo Finance FX as a cross-check. Indices: Yahoo Finance (S&P 500, STOXX 600, EURO STOXX 50, Nikkei 225, KOSPI). Yahoo bars dated in the exchange time zone.",
     "fundamentals/edgar_facts.csv": "SEC EDGAR XBRL company facts API (no key; needs SEC_USER_AGENT with a contact). Selected us-gaap, ifrs-full and dei facts for NUE, STLD, CLF and MT as filed in 10-K, 10-Q, 20-F and 6-K reports; date = filing date.",
+    "fundamentals/edgar_filings.csv": "SEC EDGAR submissions API (no key; needs SEC_USER_AGENT). Filing list for NUE, STLD, CLF and MT: 8-K (with item numbers; Item 2.02 = results release), 6-K, 10-Q, 10-K and 20-F, with filing date and acceptance time; date = filing date.",
     "fundamentals/edinet_facts.csv": "Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.",
     "prices/crosscheck_alphavantage_daily.csv": "Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.",
 }
@@ -206,6 +212,7 @@ def write_manifest():
         ("factors/factors_daily.csv", FACTOR_FILE, "series"),
         ("prices/crosscheck_alphavantage_daily.csv", CROSSCHECK_FILE, "ticker"),
         ("fundamentals/edgar_facts.csv", EDGAR_FILE, "ticker"),
+        ("fundamentals/edgar_filings.csv", EDGAR_FILINGS_FILE, "ticker"),
         ("fundamentals/edinet_facts.csv", EDINET_FILE, "ticker"),
     ]
     out = [
