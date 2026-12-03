@@ -89,7 +89,7 @@ Transient errors (HTTP 429, 5xx, network) are retried up to 3 times, after waits
 
 ## Data conventions
 - Dates are ISO 8601 (`YYYY-MM-DD`). For shares this is the trading date.
-- `close` is unadjusted. `adj_close` is adjusted for splits and dividends as of `retrieved_at`.
+- `close` is adjusted for splits but not dividends (Yahoo's close; checked on Nippon Steel's 5-for-1 split of October 2025, which shows no break). `adj_close` is adjusted for splits and dividends as of `retrieved_at`. Both are on the share basis of the day they were retrieved.
 - Raw files are append-only. A row is added when a key is new or its values change. When a dividend or split restates adj_close, the changed rows are appended with a newer `retrieved_at`. Readers take the latest version per key.
 - An empty field means missing. Raw files keep gaps as they are.
 - Monthly series (World Bank via FRED) are dated the 1st of the month and published with a lag. The lag is applied in `build_features.py` (`monthly_publication_lag_days` in `configs/features.yaml`, currently 45 days for all). Observed lags: WPU1017 43 days; PNGASEUUSDM, PNGASJPUSDM and PIORECRUSDM 51 days. The 51-day series are treated as available too early at 45 days, pending a per-series decision.
@@ -184,6 +184,14 @@ Outputs in `data/processed/stage2b/` (git-ignored): `coverage.csv`, `weekly_fact
 python3 scripts/fetch/fetch_fundamentals_edgar.py      # NUE, STLD, CLF, MT; needs SEC_USER_AGENT
 python3 scripts/fetch/fetch_fundamentals_edinet.py     # Nippon Steel, JFE; needs EDINET_API_KEY
 ```
+Then build the point-in-time panel:
+```bash
+python3 scripts/features/build_fundamentals.py
+```
+Outputs in `data/processed/fundamentals/` (rebuilt each run): `fundamentals_long.csv` (each item and period as first and as last reported, with filing dates and a restatement flag), `fundamentals_periods.csv` (per company and reporting period: single-quarter or half-year flows, trailing-twelve-month flows, period-end balances), `fundamentals_daily.csv` (per trading day: the latest figures public before that day, with market cap, P/B, EV/EBITDA, earnings and FCF yields, net debt/EBITDA, ROE, margins, buyback and dividend yields, revenue growth and the year-on-year earnings change), `fundamentals_monthly.csv` (month-end rows) and `fundamentals_quality.md`.
+
+Rules: single periods are differences of year-to-date figures (Q4 = year less nine months; second half = year less first half); twelve-month flows are a reported annual figure or single periods that tile twelve months exactly; values are as first reported, so restatements never reach earlier dates; a report counts from the trading day after its filing date; flows older than about 15 months and balances older than about 10 months are dropped; share counts are put on today's basis across splits, matching the split-adjusted close. Nucor has no operating income line (pretax income plus interest expense is used). Japanese share counts before 2019 are estimated as net income over basic EPS.
+
 Raw facts go to `data/raw/fundamentals/` (append-only, one row per fact and filing, `date` = filing date, so a panel can use only what was public at each date and see restatements). Inventories go to `data/processed/fundamentals/`: `edgar_concepts.csv` and `edgar_coverage.csv` (which concepts each company reports), `edinet_documents.csv` and `edinet_elements.csv` (reports found and the elements they carry). The EDINET fetcher scans the filing windows in `configs/fundamentals.yaml` (about 800 day lists on the first run, the last ten years the API serves, then only recent days; `--all-days` scans every day) and caches downloads in `data/cache/edinet/`.
 
 ## Known gaps

@@ -10,7 +10,9 @@ Fetch financial statement facts from Japan's EDINET (API v2) for the producers w
    years of lists (older dates answer 404), so the scan starts there.
 2. Downloads each report's CSV version (type=5, a zip of UTF-16 tab-separated files) to
    data/cache/edinet/docs/ (git-ignored), once.
-3. Keeps numeric facts of the configured taxonomies in contexts for the report's own period
+3. Keeps numeric facts of the configured taxonomies (and, with keep_filer_elements, the
+   company's own extension elements, where Japanese IFRS filers put lines such as bonds and
+   borrowings) in contexts for the report's own period
    (consolidated, no prior-year comparatives, no segment members) and appends new or changed
    ones to data/raw/fundamentals/edinet_facts.csv ("date" = submission date).
 
@@ -150,12 +152,15 @@ def to_number(v):
 def facts_from_doc(blob, meta, ticker, cfg):
     prefixes = set(cfg["edinet"]["element_prefixes"])
     contexts = set(cfg["edinet"]["contexts"])
+    filer = bool(cfg["edinet"].get("keep_filer_elements", False))
     rows, seen = [], set()
     for r in read_csvs(blob):
         if len(r) < 9:
             continue
         element, item, context, _rel, _cons, _ptype, unit_id, _unit, value = r[:9]
-        if element.split(":", 1)[0] not in prefixes or context not in contexts:
+        prefix = element.split(":", 1)[0]
+        is_filer = "_E" in prefix            # a company's own elements, e.g. jpcrp030000-asr_E01225-000
+        if (prefix not in prefixes and not (filer and is_filer)) or context not in contexts:
             continue
         if element.endswith("TextBlock") or element.endswith("Abstract"):
             continue
