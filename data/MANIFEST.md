@@ -1,6 +1,6 @@
 # Data manifest
 
-Generated 2026-12-03T13:28:50+00:00 by `scripts/fetch/`. Do not edit by hand.
+Generated 2026-12-03T13:57:01+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 ## Files
 
@@ -11,8 +11,8 @@ Generated 2026-12-03T13:28:50+00:00 by `scripts/fetch/`. Do not edit by hand.
 | products/products_daily.csv | 0 |  to  | - | `d7f5f5e5758917e8...` |
 | factors/factors_daily.csv | 33042 | 2015-01-01 to 2026-12-02 | 2026-12-02T11:57:32+00:00 | `43446cc0710077b0...` |
 | prices/crosscheck_alphavantage_daily.csv | 408 | 2026-07-09 to 2026-12-01 | 2026-12-02T10:58:41+00:00 | `fd7fc118da0d468e...` |
-| fundamentals/edgar_facts.csv | 14233 | 2009-07-30 to 2026-11-10 | 2026-12-03T12:38:56+00:00 | `7727368890c8cfbf...` |
-| fundamentals/edinet_facts.csv | 11370 | 2017-02-03 to 2026-11-09 | 2026-12-03T13:26:43+00:00 | `80c7801366f196b1...` |
+| fundamentals/edgar_facts.csv | 14996 | 2009-07-30 to 2026-11-10 | 2026-12-03T13:56:51+00:00 | `1f2196f8125af047...` |
+| fundamentals/edinet_facts.csv | 12092 | 2017-02-03 to 2026-11-09 | 2026-12-03T13:57:01+00:00 | `a846d39224dd69fb...` |
 
 ## Sources
 
@@ -103,14 +103,14 @@ Generated 2026-12-03T13:28:50+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 | ticker | Rows | First | Last |
 |---|---|---|---|
-| CLF | 4259 | 2009-07-30 | 2026-10-20 |
-| MT | 934 | 2018-02-15 | 2026-03-06 |
-| NUE | 4234 | 2009-08-11 | 2026-11-10 |
-| STLD | 4806 | 2009-08-07 | 2026-10-23 |
+| CLF | 4457 | 2009-07-30 | 2026-10-20 |
+| MT | 1004 | 2018-02-15 | 2026-03-06 |
+| NUE | 4450 | 2009-08-11 | 2026-11-10 |
+| STLD | 5085 | 2009-08-07 | 2026-10-23 |
 
 ## Coverage: fundamentals/edinet_facts.csv
 
 | ticker | Rows | First | Last |
 |---|---|---|---|
-| 5401.T | 5667 | 2017-02-09 | 2026-11-09 |
-| 5411.T | 5703 | 2017-02-03 | 2026-11-06 |
+| 5401.T | 6004 | 2017-02-09 | 2026-11-09 |
+| 5411.T | 6088 | 2017-02-03 | 2026-11-06 |

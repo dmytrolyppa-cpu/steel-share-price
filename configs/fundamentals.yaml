@@ -32,7 +32,7 @@ edgar:
       operating_income: [OperatingIncomeLoss]
       pretax_income: [IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest,
                       IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments]
-      net_income: [NetIncomeLoss]
+      net_income: [NetIncomeLoss, NetIncomeLossAvailableToCommonStockholdersBasic]
       interest_expense: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt]
       d_and_a: [DepreciationDepletionAndAmortization, DepreciationAmortizationAndAccretionNet, DepreciationAndAmortization, Depreciation]
       cfo: [NetCashProvidedByUsedInOperatingActivities]
@@ -51,7 +51,7 @@ edgar:
       debt_current: [LongTermDebtCurrent, DebtCurrent, ShortTermBorrowings, LongTermDebtAndCapitalLeaseObligationsCurrent]
       debt_noncurrent: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt]
     ifrs-full:
-      revenue: [Revenue]
+      revenue: [RevenueFromContractsWithCustomers, Revenue]
       cost_of_sales: [CostOfSales]
       operating_income: [ProfitLossFromOperatingActivities]
       pretax_income: [ProfitLossBeforeTax]
@@ -60,7 +60,7 @@ edgar:
       d_and_a: [DepreciationAndAmortisationExpense, DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss]
       cfo: [CashFlowsFromUsedInOperatingActivities]
       capex: [PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities, PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets]
-      buybacks: [PaymentsToAcquireOrRedeemEntitysShares]
+      buybacks: [PaymentsToAcquireOrRedeemEntitysShares, PurchaseOfTreasuryShares]
       dividends: [DividendsPaidClassifiedAsFinancingActivities, DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities]
       eps_diluted: [DilutedEarningsLossPerShare]
       shares_diluted: [AdjustedWeightedAverageShares]
@@ -90,5 +90,65 @@ edinet:
   # Facts kept from each report's CSV: numeric values of these taxonomies, in contexts
   # for the report's own period (no prior-year comparatives, no segment members).
   element_prefixes: [jppfs_cor, jpigp_cor, jpcrp_cor, jpdei_cor]
+  # Also keep each company's own extension elements (prefix with its EDINET code, e.g.
+  # jpcrp030000-asr_E01225-000). Under IFRS both companies report bonds and borrowings there.
+  keep_filer_elements: true
   contexts: [CurrentYearDuration, CurrentYearInstant, CurrentYTDDuration, CurrentQuarterDuration,
              CurrentQuarterInstant, InterimDuration, InterimInstant, FilingDateInstant]
+
+# ---- Panel builder (scripts/features/build_fundamentals.py) -----------------------------
+panel:
+  # Japanese fiscal years start in April for both companies (year to March).
+  fiscal_year_start_month: {5401.T: 4, 5411.T: 4}
+  # EDINET elements for each canonical item, in order of preference. IFRS (jpigp_cor) from
+  # the year to March 2019, Japanese GAAP (jppfs_cor) before. Flows are year-to-date in
+  # quarterly reports; the builder turns them into single periods.
+  edinet_items:
+    revenue: [jpigp_cor:RevenueIFRS, jppfs_cor:NetSales]
+    operating_income: [jpigp_cor:OperatingProfitLossIFRS, jppfs_cor:OperatingIncome]
+    pretax_income: [jpigp_cor:ProfitLossBeforeTaxIFRS, jppfs_cor:IncomeBeforeIncomeTaxes]
+    net_income: [jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS, jppfs_cor:ProfitLossAttributableToOwnersOfParent]
+    d_and_a: [jpigp_cor:DepreciationAndAmortizationOpeCFIFRS, jppfs_cor:DepreciationAndAmortizationOpeCF]
+    cfo: [jpigp_cor:NetCashProvidedByUsedInOperatingActivitiesIFRS, jppfs_cor:NetCashProvidedByUsedInOperatingActivities]
+    capex: [jpigp_cor:PurchaseOfPropertyPlantAndEquipmentAndIntangibleAssetsInvCFIFRS,
+            jpigp_cor:PurchaseOfPropertyPlantAndEquipmentInvCFIFRS,
+            jppfs_cor:PurchaseOfPropertyPlantAndEquipmentAndIntangibleAssetsInvCF,
+            jppfs_cor:PurchaseOfPropertyPlantAndEquipmentInvCF, jppfs_cor:PurchaseOfNoncurrentAssetsInvCF]
+    buybacks: [jpigp_cor:PaymentsForPurchaseOfTreasurySharesFinCFIFRS, jppfs_cor:PurchaseOfTreasuryStockFinCF]
+    dividends: [jpigp_cor:DividendsPaidFinCFIFRS, jppfs_cor:CashDividendsPaidFinCF]
+    assets: [jpigp_cor:AssetsIFRS, jppfs_cor:Assets]
+    equity: [jpigp_cor:EquityAttributableToOwnersOfParentIFRS]
+    cash: [jpigp_cor:CashAndCashEquivalentsIFRS, jppfs_cor:CashAndCashEquivalents, jppfs_cor:CashAndDeposits]
+    inventory: [jpigp_cor:InventoriesCAIFRS, jppfs_cor:Inventories]
+    shares_issued: [jpcrp_cor:NumberOfSharesIssuedSharesVotingRights, jpcrp_cor:TotalNumberOfIssuedSharesSummaryOfBusinessResults]
+    shares_treasury: [jpcrp_cor:TotalNumberOfSharesHeldTreasurySharesEtc]
+  # Items built as sums or differences of elements (all must be present, except those
+  # marked optional with a leading "?"). Japanese GAAP has no single equity-to-owners line
+  # in these filings: net assets less non-controlling interests (and subscription rights).
+  edinet_sums:
+    equity: [[jppfs_cor:NetAssets, 1], [jppfs_cor:NonControllingInterests, -1], ["?jppfs_cor:SubscriptionRightsToShares", -1]]
+    debt: [["?jppfs_cor:ShortTermLoansPayable", 1], ["?jppfs_cor:CommercialPapersLiabilities", 1],
+           ["?jppfs_cor:CurrentPortionOfBonds", 1], ["?jppfs_cor:CurrentPortionOfLongTermLoansPayable", 1],
+           ["?jppfs_cor:BondsPayable", 1], ["?jppfs_cor:LongTermLoansPayable", 1]]
+  # Under IFRS the bonds-and-borrowings lines are company extension elements, whose prefix
+  # changes with the report type, so they are named "*:LocalName". Debt is the sum of the
+  # current and non-current lines; a company can list alternative sets (the first fully
+  # present is used). Both include lease liabilities (IFRS 16), unlike the US figures.
+  # Mapped 2026-12-03 from fundamentals_quality.md ("Debt candidates").
+  edinet_debt_ifrs:
+    5401.T: [["*:BondsBorrowingsAndLeaseObligationsCLIFRS", "*:BondsBorrowingsAndLeaseObligationsNCLIFRS"]]
+    5411.T: [["*:BondsBorrowingsAndLeaseLiabilitiesCLIFRS", "*:BondsBorrowingsAndLeaseLiabilitiesNCLIFRS"],
+             ["*:BondsBorrowingsAndLeaseObligationsCLIFRS", "*:BondsBorrowingsAndLeaseObligationsNCLIFRS"]]
+  # Company extension elements tried before the standard candidates, per company and item.
+  # JFE reports capital expenditure as purchases of non-current assets in its own element.
+  edinet_extra:
+    5401.T: {}
+    5411.T: {capex: ["*:PurchaseOfNonCurrentAssetsInvCFIFRS"]}
+  # Earnings per share elements, used to estimate the share count (net income / EPS, a
+  # weighted average) for reports that carry no share count (Japanese reports before 2019).
+  edinet_eps: [jpigp_cor:BasicEarningsLossPerShareIFRS, jpcrp_cor:BasicEarningsLossPerShareIFRSSummaryOfBusinessResults,
+               jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults]
+  # Outflows reported as negative numbers in Japan, positive in the US: stored as positive.
+  positive_items: [capex, buybacks, dividends]
+  # A report is used from the next trading day after its filing date.
+  lag_trading_days: 1
