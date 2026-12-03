@@ -98,6 +98,14 @@ daily_series:
   fx_usdjpy_h10:     {file: factors, transform: log,         asof: "12:00", tz: America/New_York, max_age_days: 7}
   fx_usdeur_h10:     {file: factors, transform: log_inverse, asof: "12:00", tz: America/New_York, max_age_days: 7,
                       source: fx_eurusd_h10}
+  # Market risk indicators (FRED), regime controls. Spreads and the term spread are in
+  # percent and use simple differences (the term spread can be negative). As-of times are
+  # late on purpose: VIX closes 16:15 New York; the bond spreads and Treasury yields are
+  # set after the close, so a US producer's "known" value is the previous day's.
+  vix:               {file: inputs,  transform: log,  asof: "16:15", tz: America/New_York, max_age_days: 7}
+  us_hy_oas:         {file: inputs,  transform: diff, asof: "23:00", tz: America/New_York, max_age_days: 10}
+  us_baa_10y:        {file: inputs,  transform: diff, asof: "23:00", tz: America/New_York, max_age_days: 10}
+  us_term_10y2y:     {file: inputs,  transform: diff, asof: "23:00", tz: America/New_York, max_age_days: 10}
   # Regional equity indices
   idx_us_sp500:      {file: factors, transform: log, asof: "16:00", tz: America/New_York, max_age_days: 7}
   idx_eu_stoxx600:   {file: factors, transform: log, asof: "17:30", tz: Europe/Berlin,    max_age_days: 7}

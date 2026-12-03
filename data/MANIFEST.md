@@ -1,19 +1,20 @@
 # Data manifest
 
-Generated 2026-12-03T15:42:36+00:00 by `scripts/fetch/`. Do not edit by hand.
+Generated 2026-12-03T16:07:56+00:00 by `scripts/fetch/`. Do not edit by hand.
 
 ## Files
 
 | File | Rows | Date range | Last retrieved (UTC) | SHA-256 |
 |---|---|---|---|---|
 | prices/shares_daily.csv | 47192 | 2015-01-02 to 2026-12-02 | 2026-12-02T10:49:26+00:00 | `d2ee4e4a56b0e254...` |
-| inputs/inputs_daily.csv | 71537 | 2007-01-01 to 2026-12-03 | 2026-12-03T15:42:24+00:00 | `f6ac18cc64bb7587...` |
+| inputs/inputs_daily.csv | 81308 | 2007-01-01 to 2026-12-03 | 2026-12-03T16:07:54+00:00 | `8f89a1fd83d72d6c...` |
 | products/products_daily.csv | 0 |  to  | - | `d7f5f5e5758917e8...` |
 | factors/factors_daily.csv | 33042 | 2015-01-01 to 2026-12-02 | 2026-12-02T11:57:32+00:00 | `43446cc0710077b0...` |
 | prices/crosscheck_alphavantage_daily.csv | 408 | 2026-07-09 to 2026-12-01 | 2026-12-02T10:58:41+00:00 | `fd7fc118da0d468e...` |
 | fundamentals/edgar_facts.csv | 14996 | 2009-07-30 to 2026-11-10 | 2026-12-03T13:56:51+00:00 | `1f2196f8125af047...` |
 | fundamentals/edgar_filings.csv | 2595 | 1994-03-24 to 2026-12-03 | 2026-12-03T15:42:29+00:00 | `eeec4adf608eec01...` |
 | fundamentals/edinet_facts.csv | 12092 | 2017-02-03 to 2026-11-09 | 2026-12-03T13:57:01+00:00 | `a846d39224dd69fb...` |
+| consensus/consensus_yahoo.csv | not created | | | |
 
 ## Sources
 
@@ -24,6 +25,7 @@ Generated 2026-12-03T15:42:36+00:00 by `scripts/fetch/`. Do not edit by hand.
 - **fundamentals/edgar_facts.csv**: SEC EDGAR XBRL company facts API (no key; needs SEC_USER_AGENT with a contact). Selected us-gaap, ifrs-full and dei facts for NUE, STLD, CLF and MT as filed in 10-K, 10-Q, 20-F and 6-K reports; date = filing date.
 - **fundamentals/edgar_filings.csv**: SEC EDGAR submissions API (no key; needs SEC_USER_AGENT). Filing list for NUE, STLD, CLF and MT: 8-K (with item numbers; Item 2.02 = results release), 6-K, 10-Q, 10-K and 20-F, with filing date and acceptance time; date = filing date.
 - **fundamentals/edinet_facts.csv**: Japan FSA EDINET API v2 (needs EDINET_API_KEY). Numeric consolidated facts for the report's own period from the CSV version of annual, quarterly and semi-annual reports of Nippon Steel and JFE; date = submission date.
+- **consensus/consensus_yahoo.csv**: Yahoo Finance quoteSummary (unofficial; session cookie and crumb, no key). Analyst consensus for the 10 producers: EPS and revenue estimates by period, EPS trend and revisions, price targets and recommendations, next earnings date. Stored when a value changes; date = first day seen.
 - **prices/crosscheck_alphavantage_daily.csv**: Alpha Vantage TIME_SERIES_DAILY (free key, needs ALPHAVANTAGE_API_KEY). Last 100 trading days, unadjusted closes. Cross-check only; no adj_close.
 
 ## Coverage: prices/shares_daily.csv
@@ -68,12 +70,16 @@ Generated 2026-12-03T15:42:36+00:00 by `scripts/fetch/`. Do not edit by hand.
 | scrap_hms_turkey_futures | 1 | 2026-11-20 | 2026-11-20 |
 | scrap_sims | 3020 | 2015-01-02 | 2026-12-02 |
 | ttf_gas_futures | 2295 | 2017-10-23 | 2026-12-02 |
+| us_baa_10y | 2974 | 2015-01-02 | 2026-12-01 |
 | us_henry_hub_spot | 3000 | 2015-01-02 | 2026-11-24 |
 | us_hrc_futures | 4524 | 2008-10-20 | 2026-12-03 |
+| us_hy_oas | 786 | 2023-12-04 | 2026-12-02 |
 | us_scrap_ppi | 238 | 2007-01-01 | 2026-10-01 |
 | us_steel_capu | 142 | 2015-01-01 | 2026-10-01 |
 | us_steel_ip | 142 | 2015-01-01 | 2026-10-01 |
 | us_steel_mill_ppi | 238 | 2007-01-01 | 2026-10-01 |
+| us_term_10y2y | 2980 | 2015-01-02 | 2026-12-02 |
+| vix | 3031 | 2015-01-02 | 2026-12-02 |
 | wti_spot | 2971 | 2015-01-02 | 2026-11-24 |
 
 ## Coverage: factors/factors_daily.csv

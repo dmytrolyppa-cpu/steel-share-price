@@ -12,7 +12,8 @@ Rows listed in configs/validation.yaml are accepted for the close-outside-range
 rule only, and each one is reported as a warning. Raw files are never edited.
 Fundamentals (edgar_facts.csv, edinet_facts.csv, if present): header, duplicate version,
 dates and numbers. Filing list (edgar_filings.csv, if present): header, duplicate version,
-dates and a non-empty form.
+dates and a non-empty form. Consensus snapshots (consensus_yahoo.csv, if present): header,
+duplicate version, dates, and a value that is a number, an ISO date or allowed text.
 Warnings (exit 0): accepted exceptions, unused exceptions, stale series, large
 calendar gaps, a ticker missing many dates that other tickers have.
 """
@@ -37,6 +38,10 @@ FILINGS = REPO / "data" / "raw" / "fundamentals" / "edgar_filings.csv"
 FILINGS_COLUMNS = ["date", "ticker", "cik", "accn", "form", "items", "report_date", "acceptance_datetime",
                    "primary_document", "primary_doc_description", "retrieved_at"]
 FILINGS_KEY = ["ticker", "accn"]
+CONSENSUS = REPO / "data" / "raw" / "consensus" / "consensus_yahoo.csv"
+CONSENSUS_COLUMNS = ["date", "ticker", "module", "period", "end_date", "field", "value", "retrieved_at"]
+CONSENSUS_KEY = ["ticker", "module", "period", "end_date", "field"]
+CONSENSUS_TEXT_FIELDS = {"recommendationKey", "financialCurrency"}
 EDGAR_COLUMNS = ["date", "ticker", "cik", "taxonomy", "concept", "unit", "start", "end", "value",
                  "accn", "form", "fy", "fp", "frame", "retrieved_at"]
 EDGAR_KEY = ["ticker", "taxonomy", "concept", "unit", "start", "end", "accn"]
@@ -167,6 +172,30 @@ def check_filings(rows):
                 err(f"edgar filings: bad row {dict((k, r.get(k)) for k in ['date', 'ticker', 'accn', 'form'])}")
     if bad > 5:
         err(f"edgar filings: {bad} bad rows in total")
+
+
+def check_consensus(rows):
+    """Consensus snapshots: dates parse; value is a number, an ISO date (earnings dates) or allowed text."""
+    bad = 0
+    for r in rows:
+        try:
+            parse_date(r["date"])
+            if r["end_date"]:
+                parse_date(r["end_date"])
+            v = r["value"]
+            if r["field"] in CONSENSUS_TEXT_FIELDS:
+                if not v:
+                    raise ValueError("empty text value")
+            elif r["field"].startswith("earningsDate."):
+                parse_date(v)
+            else:
+                float(v)
+        except (ValueError, KeyError):
+            bad += 1
+            if bad <= 5:
+                err(f"consensus: bad row {dict((k, r.get(k)) for k in ['date', 'ticker', 'field', 'value'])}")
+    if bad > 5:
+        err(f"consensus: {bad} bad rows in total")
 
 
 def check_prices(rows):
@@ -320,6 +349,13 @@ def main():
             check_duplicates(rows, FILINGS_KEY, "edgar filings")
             check_filings(rows)
             print(f"edgar filings: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
+
+    if CONSENSUS.exists():              # optional: created by fetch_consensus.py
+        rows = read(CONSENSUS, CONSENSUS_COLUMNS)
+        if rows:
+            check_duplicates(rows, CONSENSUS_KEY, "consensus")
+            check_consensus(rows)
+            print(f"consensus: {len(rows)} rows, {len({r['ticker'] for r in rows})} tickers")
 
     for msg in accepted:
         warn(msg)

@@ -101,6 +101,15 @@ SERIES = [
      "US capacity utilisation, iron and steel products (Fed G.17)"),
     ("us_steel_ip", "fred", "IPG3311A2S", "monthly", "index 2017=100", "US",
      "US industrial production, iron and steel products (Fed G.17)"),
+    # Market risk indicators (regime controls), daily from FRED, posted with a lag of a day or two
+    ("vix", "fred", "VIXCLS", "daily", "index points", "US",
+     "CBOE Volatility Index (VIX), close"),
+    ("us_hy_oas", "fred", "BAMLH0A0HYM2", "daily", "percent", "US",
+     "ICE BofA US High Yield index, option-adjusted spread"),
+    ("us_baa_10y", "fred", "BAA10Y", "daily", "percent", "US",
+     "Moody's Baa corporate bond yield minus 10-year Treasury yield"),
+    ("us_term_10y2y", "fred", "T10Y2Y", "daily", "percent", "US",
+     "10-year minus 2-year Treasury constant-maturity yield; can be negative"),
 ]
 
 

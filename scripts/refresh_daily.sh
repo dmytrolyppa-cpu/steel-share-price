@@ -42,6 +42,12 @@ run_fetch fetch_inputs  python3 scripts/fetch/fetch_inputs.py
 run_fetch fetch_products python3 scripts/fetch/fetch_products.py
 run_fetch fetch_factors python3 scripts/fetch/fetch_factors.py
 
+# Analyst consensus snapshots: report only. Yahoo's endpoint needs a session crumb and can
+# refuse; a failure never stops the data refresh. Runs before check_data so its file is checked.
+set +e
+python3 scripts/fetch/fetch_consensus.py || echo "WARN: fetch_consensus failed (data refresh continues)"
+set -e
+
 python3 scripts/validate/check_data.py || fail "check_data failed (see ERROR lines above)"
 python3 scripts/features/build_features.py || fail "build_features failed"
 
