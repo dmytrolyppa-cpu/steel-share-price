@@ -2,7 +2,7 @@
 
 Predicts share prices of steel producers.
 
-Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is in progress. No prediction model exists yet: Stage 3 is paused. See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
+Status (2026-12-03): the data pipeline runs daily through a pull request. Stages 0-2 (panel, correlations, econometrics) are done; Stage 2b (Chinese steel futures, margins, US steel activity) is done: one robust lead, Chinese HRC over a month. No prediction model exists yet: Stage 3 is paused. See `HANDOFF.md` for status, the roadmap, the change log and the checklist to complete before modelling.
 
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
@@ -30,6 +30,8 @@ Status (2026-12-03): the data pipeline runs daily through a pull request. Stages
 - `scripts/analysis/stage2_econometrics.py`: Stage 2 regressions, panel tests, rolling betas, Granger, cointegration, VAR
 - `scripts/analysis/export_stage2_dashboard.py`: JSON files for the dashboard's Stage 2 section
 - `scripts/analysis/stage2b_steel_economics.py`: Stage 2b, Chinese steel futures and margin spreads (weekly retest, monthly predictive tests)
+- `scripts/analysis/stage2b_hrc_lead.py`: Stage 2b follow-up, robustness of the Chinese HRC one-month lead
+- `scripts/analysis/export_stage2b_dashboard.py`: JSON files for the dashboard's Stage 2b section
 - `requirements-analysis.txt`: optional extras for the analysis scripts (matplotlib, scipy, statsmodels, linearmodels; scikit-learn and lightgbm for Stage 3)
 - `scripts/refresh_daily.sh`: the daily refresh, run by the scheduled task
 - `.github/workflows/validate.yml`: the `check_data` check on pull requests to `main`
@@ -163,11 +165,14 @@ Outputs in `data/processed/stage2/` (git-ignored): `factor_betas.csv`, `panel_be
 ## Stage 2b: steel economics
 ```bash
 python3 scripts/analysis/stage2b_steel_economics.py
+python3 scripts/analysis/stage2b_hrc_lead.py           # robustness of the Chinese HRC one-month lead
+python3 scripts/analysis/export_stage2b_dashboard.py   # only to refresh the dashboard files
 ```
 Outputs in `data/processed/stage2b/` (git-ignored): `coverage.csv`, `weekly_factor.csv`, `weekly_granger.csv`, `monthly_panel.csv`, `monthly_predictive.csv`, `monthly_oos.csv`, `summary.md`, `errors.txt`, `spreads.png`. Needs only numpy, pandas, scipy and pyyaml (matplotlib for the chart).
 
 - **Weekly retest:** Stage 2's core factor model plus Chinese HRC, or the Chinese chain (HRC, Dalian iron ore, Dalian coke), with Newey-West errors and the R² gain over core; Granger tests of the Chinese futures and of weekly spread changes, both directions, Benjamini-Hochberg adjusted.
 - **Monthly predictive tests:** producer returns summed by calendar month. Targets: the log return over the next 1, 3 and 6 months, raw or in excess of a 36-month beta times the regional market. Predictors known at the end of month t: spread levels, their deviation from a 12-month average and 3-month change; the US steel PPI over scrap PPI ratio; 1- and 3-month returns of the Chinese futures; US steel capacity utilisation and production; the US steel PPI 3-month change. One predictor at a time, z-scored, pooled with producer fixed effects and Driscoll-Kraay errors, for all regions and by region.
+- **Chinese HRC lead** (`stage2b_hrc_lead.py`, outputs `hrc_lead*` in the same folder): the monthly result by period, region and producer and with controls; weekly windows (1-13 weeks of HRC against the next 1-13 weeks of returns); the 4-week test for ten inputs; which part of the month the signal and the response come from; and a timing rule with no fitted parameters (long/flat, long/short, market-hedged; costs 0, 10 and 25 bps per side).
 - **Out of sample:** the same regressions on an expanding window, refit monthly with a gap equal to the horizon, forecasts from 2020-01; out-of-sample R² against each producer's historical mean and against zero, Clark-West test, Benjamini-Hochberg adjusted.
 
 ## Known gaps
