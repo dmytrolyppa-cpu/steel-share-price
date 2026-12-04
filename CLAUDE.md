@@ -18,7 +18,7 @@ Research on whether free data can forecast the shares of ten steel producers (NU
 3. **`main` is protected.** Every change goes on a branch with a pull request (`/ship-pr`). Wait 30 seconds (`sleep 30`) before `gh pr checks --watch`. Never force-push.
 4. **Never end a session with uncommitted changes.** The 23:37 refresh (systemd timer) stops on a dirty working tree.
 5. **Point in time.** A feature dated t uses only data known at t (`__ret_known` columns, publication lags in `configs/panel.yaml`, filing dates, acceptance times). Walk forward only; never shuffle time.
-6. **Holdouts are run once.** Used: Stage 3 returns 2025-01 to 2026-10. Track A's test period (2024-01 to 2026-10) is run once, by the pre-registered rule.
+6. **Holdouts are run once.** Used: Stage 3 returns 2025-01 to 2026-10; Track A volatility 2024-01 to 2026-10 (run 2026-12-04). New effects are tested on forward months (ledger).
 7. **Finished stages are frozen.** Do not refactor `scripts/analysis/stage*.py`, `margins_earnings.py` or `consensus_tests.py`. New shared code goes in `lib/` with tests.
 8. **Log every analysis run** with `lib.trials.log_trial` (appends to `experiments/trials.csv`).
 

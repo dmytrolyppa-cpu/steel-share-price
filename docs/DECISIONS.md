@@ -3,6 +3,7 @@
 Dated log of the decisions that shaped the research, newest first. One line each; the reasoning is in the findings or the PR. Add a line whenever the user decides something that changes a design, a rule or the data.
 
 ## 2026-12-04: new program
+- Track A test run once (2026-12-04): "consistent but unproven" (HAR-X 5.8% lower pooled QLIKE than HAR, p 0.15). By the pre-registered rule, HAR-X goes to the forward ledger with HAR alongside; the HAR-scaled basket with the HRC tilt is recorded too.
 - CI: the `tests` job (pytest and ruff) is now a required check on `main` (ruleset `Protect_main`), next to `check_data`; CI runs Python 3.12 (#29). Reason: `tests` had failed unnoticed since #27 because only `check_data` was required.
 - Track A pre-registration (`prereg/track_a.md`): primary test pooled across the ten producers (Diebold-Mariano on the monthly mean QLIKE, HAR-X vs the best baseline from development); the basket and each producer are secondary (Benjamini-Hochberg). Reason: the producers behave like about 2.2 independent series, and one series cannot detect a realistic gain in 34 test months.
 - Track A drawdown event: a fall worse than -15% from peak to trough within the month, on adjusted daily closes.
