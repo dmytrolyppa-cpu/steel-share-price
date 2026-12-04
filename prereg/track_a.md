@@ -89,4 +89,30 @@ Decisions taken with the user on 2026-12-04 (pooled primary test, -15% drawdown,
 - **Development variants allowed:** at most 5 logged runs (`experiments/trials.csv`) that change anything, for bug fixes only. The feature list, models and metrics above are fixed. Any change goes in Amendments before `--test` is run.
 
 ## Amendments
-- (none)
+- **2026-12-04, before any development result.** The original text left these implementation details open. They are fixed here (in `configs/track_a.yaml` and the code) before the first development run.
+  1. **HAR terms:** the 3-month mean needs at least 2 of 3 months, and the 12-month mean at least 10 of 12. Three Korean months have fewer than 15 trading days, so their variance is missing.
+  2. **One common sample:** every model comparison uses only the rows where the target and all four models' forecasts exist.
+  3. **GJR-GARCH horizon:** the number of trading days in the target month, taken from the data (exchange calendars are published in advance), or 21 if it is unknown.
+  4. **Basket features:**
+     - feature 1 = log of the mean realised variance of the four regional indices, each taken from one producer's row (NUE, TKA.DE, 5401.T, 005490.KS);
+     - features 2-4 from POSCO's row (Seoul closes after Shanghai);
+     - VIX and Baa as of NUE's last trading day of the month;
+     - feature 7 = the share of the ten producers that are flagged.
+  5. **Release dates:**
+     - CLF, NUE, STLD: the filing date of each 8-K with Item 2.02;
+     - the other seven: `release_date` in `configs/release_calendar.yaml` (Salzgitter's earlier ad-hoc disclosures are not used);
+     - feature 7 = 1 if any release fell in the calendar month twelve months before the target month.
+  6. **Drawdown logit:**
+     - trained on the model's past out-of-sample forecasts, so it needs 24 months of them;
+     - unpenalised (C = 1e6);
+     - producers pooled with producer intercepts; the basket has its own logit;
+     - development evaluation therefore starts 2019-01 for producers and 2020-01 for the basket;
+     - the historical-frequency baseline uses each series' events from 2015.
+  7. **Economic test:**
+     - each member's holding period runs from the close of its first trading day of month t+1 to the close of its first trading day of month t+2;
+     - the basket return is the equal-weight mean of the members' simple returns, and cash earns 0%;
+     - costs are charged on changes in exposure only (rebalancing across members is the same for every strategy and is not charged);
+     - development window 2018-01 to 2023-12 (the last holding period ends on the first trading day of 2024-01).
+  8. **HRC tilt:** applied to the best baseline's volatility rule, because that model goes to the forward ledger in every outcome. Both caps; one variant.
+  9. **Placebos 2 and 3:** a feature's gain is HAR-X's QLIKE without the feature minus its QLIKE with it, compared between the real and the placebo feature. Placebo 1's gain is measured against the best baseline.
+  10. **Basket EWMA and GJR-GARCH:** run on daily basket returns, as written. They lack the lag correction that the basket target has, so they are biased down for the basket. This is flagged in the summary, and the design is not changed.

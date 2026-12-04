@@ -7,7 +7,7 @@ comparable:
 - dm_test: Diebold-Mariano with the Harvey-Leybourne-Newbold correction, as in margins_earnings.py
 - clark_west: Clark-West on a series of loss differentials, as in stage3_models.py
 
-New here: oos_r2, qlike, mse_log for the volatility work of Track A.
+New here: oos_r2, qlike, mse_log, dm_loss for the volatility work of Track A.
 numpy and scipy only.
 """
 
@@ -70,6 +70,19 @@ def dm_test(e_model, e_bench):
     dm = d.mean() / np.sqrt(np.var(d) / n)
     dm *= np.sqrt((n - 1) / n)
     return dm, stats.t.cdf(dm, n - 1)
+
+
+def dm_loss(d, lags):
+    """Diebold-Mariano on a series of loss differentials d = loss_model - loss_bench.
+
+    Newey-West variance with the given lags; Student t with n - 1 degrees of freedom.
+    Returns (statistic, one-sided p-value for "model has the lower loss", n).
+    Used for QLIKE, where dm_test (squared errors only) does not apply.
+    """
+    t, n = nw_t(d, lags)
+    if not np.isfinite(t):
+        return np.nan, np.nan, n
+    return t, stats.t.cdf(t, n - 1), n
 
 
 def clark_west(y, f_model, f_bench, lags=0):
