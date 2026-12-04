@@ -88,6 +88,12 @@ def har_table(mon, target_col="rv"):
 
 
 # --------------------------------------------------------------------------- HAR / HARX
+def onehot(tickers, names):
+    """Producer dummies: one column per name, in the order given."""
+    tk = np.asarray(list(tickers), dtype=object)
+    return np.column_stack([(tk == n).astype(float) for n in names])
+
+
 def ols_forecast(train, test, xcols, dummies):
     """OLS on log variance; returns variance forecasts exp(fit + s2/2) for the test rows."""
     mu, sd = train[xcols].mean(), train[xcols].std(ddof=0).replace(0, 1)
@@ -95,7 +101,7 @@ def ols_forecast(train, test, xcols, dummies):
     def design(d):
         z = ((d[xcols] - mu) / sd).values
         if dummies:
-            D = (d["ticker"].values[:, None] == np.array(dummies)[None, :]).astype(float)
+            D = onehot(d["ticker"], dummies)
             return np.hstack([D, z])
         return np.hstack([np.ones((len(d), 1)), z])
 
@@ -280,7 +286,7 @@ def drawdown_eval(w, best, cfg, targets, errors):
                 def X(z, model=model, grp=grp, series=series):
                     x = 0.5 * np.log(z[model].values)[:, None]
                     if grp == "producers":
-                        D = (z.ticker.values[:, None] == np.array(series)[None, :]).astype(float)
+                        D = onehot(z.ticker, series)
                         return np.hstack([D, x])
                     return x
 
