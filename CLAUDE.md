@@ -42,6 +42,6 @@ journalctl --user -u steel-refresh.service --since today   # last refresh output
 Analysis packages: `requirements-analysis.txt` (statsmodels, linearmodels, scikit-learn, lightgbm); Track A adds `arch`.
 
 ## Environment notes
-- Laptop: Linux, Python virtual environment in `.venv`; CI uses Python 3.11.
+- Laptop: Linux, Python virtual environment in `.venv`; CI uses Python 3.12, the same as the laptop (scipy 1.18 needs 3.12).
 - The GitHub CLI `gh` is logged in with the `repo` and `workflow` scopes; the refresh needs it.
 - Yahoo, Sina and Alpha Vantage are unofficial or rate-limited: Alpha Vantage's free key allows 25 requests a day (consensus uses 4, the price cross-check 4).
