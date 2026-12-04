@@ -1,0 +1,13 @@
+[Unit]
+Description=Steel data daily refresh (fetch, validate, PR, merge if check_data passes)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/steel-share-price
+# A login shell, so PATH, gh and git credentials match an interactive terminal.
+ExecStart=/bin/bash -lc 'bash scripts/refresh_daily.sh'
+# The refresh takes a few minutes; stop it if something hangs.
+TimeoutStartSec=45min
+Nice=10

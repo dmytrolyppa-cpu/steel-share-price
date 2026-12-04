@@ -1,0 +1,22 @@
+# Checks before each commit. Install once: pip install -r requirements-dev.txt && pre-commit install
+# Update hook versions: pre-commit autoupdate
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: detect-private-key          # the keys rule: no keys in commits
+      - id: check-added-large-files     # GitHub warns above 50 MB and rejects files over 100 MB
+        args: ["--maxkb=20000"]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: end-of-file-fixer
+        files: ^(lib|tests|docs|prereg|\.claude)/
+      - id: trailing-whitespace
+        files: ^(lib|tests|docs|prereg|\.claude)/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        files: ^(lib|tests)/
+      - id: ruff-format
+        files: ^(lib|tests)/

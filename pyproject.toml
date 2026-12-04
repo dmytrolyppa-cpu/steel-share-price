@@ -1,0 +1,14 @@
+# Tool settings only; the project is a set of scripts, not an installable package.
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+# Finished stage scripts are frozen and not linted; new code in lib/ and tests/ is.
+include = ["lib/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]

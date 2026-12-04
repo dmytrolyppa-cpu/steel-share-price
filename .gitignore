@@ -17,3 +17,11 @@ data/cache/
 # Rebuildable outputs
 data/processed/*
 !data/processed/.gitkeep
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/

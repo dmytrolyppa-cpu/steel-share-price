@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Daily refresh: fetch, validate, build, then open a PR with the new raw data.
 # Merges the PR only if the GitHub check "check_data" passes.
-# Usage: bash scripts/refresh_daily.sh
+# Usage: bash scripts/refresh_daily.sh (run by the systemd user timer steel-refresh.timer;
+# see scripts/systemd/README.md)
 set -euo pipefail
 
 REPO="/home/dmytro/steel-share-price"
@@ -39,7 +40,6 @@ run_fetch() {
 
 run_fetch fetch_prices  python3 scripts/fetch/fetch_prices.py
 run_fetch fetch_inputs  python3 scripts/fetch/fetch_inputs.py
-run_fetch fetch_products python3 scripts/fetch/fetch_products.py
 run_fetch fetch_factors python3 scripts/fetch/fetch_factors.py
 
 # Analyst consensus snapshots: report only. Yahoo's endpoint needs a session crumb and can
@@ -49,7 +49,6 @@ python3 scripts/fetch/fetch_consensus.py || echo "WARN: fetch_consensus failed (
 set -e
 
 python3 scripts/validate/check_data.py || fail "check_data failed (see ERROR lines above)"
-python3 scripts/features/build_features.py || fail "build_features failed"
 
 # Stage 0 panel: report only, rebuilds data/processed/ and never stops the run.
 set +e
@@ -72,9 +71,7 @@ if git diff --quiet -- data/raw data/MANIFEST.md && \
 fi
 
 git add data/raw data/MANIFEST.md
-git commit -m "Refresh data $(date +%F)" \
-  -m "Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>" \
-  -m "Claude-Session: https://claude.ai/code/session_01MErWUvFmm9u4haQaEQ4Qob"
+git commit -m "Refresh data $(date +%F)"
 git push -u origin "$BRANCH"
 
 gh pr create --base main --head "$BRANCH" \
@@ -82,6 +79,8 @@ gh pr create --base main --head "$BRANCH" \
   --body "Automated daily refresh. check_data passed locally. Cross-check report is informational."
 
 # Merge only if GitHub reports the checks as passing. If none are reported, do not merge.
+# Wait first: right after the PR opens no check has started, and --watch would return at once.
+sleep 30
 if gh pr checks "$BRANCH" --watch --fail-fast; then
   gh pr merge "$BRANCH" --squash --delete-branch
   git checkout -q main

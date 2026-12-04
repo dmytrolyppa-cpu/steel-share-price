@@ -1,0 +1,6 @@
+# Development tools: tests, linting and pre-commit hooks. Used by CI's "tests" job.
+-r requirements.txt
+scipy>=1.18
+pytest>=9.0
+ruff>=0.8
+pre-commit>=4.0
