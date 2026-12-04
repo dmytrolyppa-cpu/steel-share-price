@@ -3,6 +3,11 @@
 Dated log of the decisions that shaped the research, newest first. One line each; the reasoning is in the findings or the PR. Add a line whenever the user decides something that changes a design, a rule or the data.
 
 ## 2026-12-04: new program
+- Track A pre-registration (`prereg/track_a.md`): primary test pooled across the ten producers (Diebold-Mariano on the monthly mean QLIKE, HAR-X vs the best baseline from development); the basket and each producer are secondary (Benjamini-Hochberg). Reason: the producers behave like about 2.2 independent series, and one series cannot detect a realistic gain in 34 test months.
+- Track A drawdown event: a fall worse than -15% from peak to trough within the month, on adjusted daily closes.
+- Track A volatility target: the expanding median of the basket's realised volatility; caps 1.0x and 1.5x.
+- Track A release flag: EDGAR 8-K Item 2.02 for CLF, NUE, STLD; a hand-made calendar from investor-relations archives (`configs/release_calendar.yaml`, with a source for each date) for the other seven, collected before the model code.
+- Track A data rules: Yang-Zhang on OHLC scaled by adj_close/close (Nippon Steel split 2025-09-29 and dividends); basket variance from daily equal-weight returns with a first-order autocovariance correction (non-synchronous closes); iron ore is the Dalian contract.
 - Order: Track A (risk forecasting) first, then Track B (global metals and mining universe); Track C (options and text data) alongside.
 - Track A test period: development 2017-2023, one-off test 2024-01 to 2026-10, then forward months. Accepted although those months' prices have been seen: no risk model has been fitted to them.
 - Track B universe: all global metals and mining (steel, iron ore, copper, aluminium, zinc and nickel, precious metals, coal).
