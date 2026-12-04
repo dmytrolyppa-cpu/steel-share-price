@@ -2,6 +2,13 @@
 
 Dated log of the decisions that shaped the research, newest first. One line each; the reasoning is in the findings or the PR. Add a line whenever the user decides something that changes a design, a rule or the data.
 
+## 2026-12-04: second program, a portfolio of strategies
+- Goal (user): find out whether free data, a laptop and AI can produce a good enough trading strategy. Task: a portfolio of independent, rules-based strategies ("sleeves") that together beat the market with acceptable risk, using free data only. Reason: Stages 0-3 and Track A found no reliable edge in predicting the ten steel producers.
+- Benchmark: a 60/40 portfolio (60% equities, 40% bonds); the exact ETFs are fixed in the pre-registration.
+- Leverage: up to 1.5x at portfolio level; unlevered results reported too.
+- First sleeves: trend (time-series momentum), cross-asset relative momentum, carry and term structure. The commodity-to-equity lead (Track B) is not in the first set.
+- Location: a new repo set up like this one. steel-share-price stays as the finished steel study plus its forward ledger.
+
 ## 2026-12-04: new program
 - Track A test run once (2026-12-04): "consistent but unproven" (HAR-X 5.8% lower pooled QLIKE than HAR, p 0.15). By the pre-registered rule, HAR-X goes to the forward ledger with HAR alongside; the HAR-scaled basket with the HRC tilt is recorded too.
 - CI: the `tests` job (pytest and ruff) is now a required check on `main` (ruleset `Protect_main`), next to `check_data`; CI runs Python 3.12 (#29). Reason: `tests` had failed unnoticed since #27 because only `check_data` was required.

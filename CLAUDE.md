@@ -1,6 +1,6 @@
 # steel-share-price: instructions for Claude
 
-Research on whether free data can forecast the shares of ten steel producers (NUE, STLD, CLF, MT, thyssenkrupp, Salzgitter, Nippon Steel, JFE, POSCO, Hyundai Steel), 2015 onward. An append-only data pipeline refreshes daily. Stages 0-3 are finished (`docs/findings/`). The current work here is Track A (risk forecasting); Tracks B and C live in the sister repo `metals-equity-research`.
+Research on whether free data can forecast the shares of ten steel producers (NUE, STLD, CLF, MT, thyssenkrupp, Salzgitter, Nippon Steel, JFE, POSCO, Hyundai Steel), 2015 onward. An append-only data pipeline refreshes daily. Stages 0-3 and Track A (risk forecasting) are finished (`docs/findings/`). This repo now keeps the steel study and its forward ledger; the second program (a portfolio of strategies on free data) lives in a new repo (see `docs/STATUS.md`).
 
 @docs/STATUS.md
 @docs/RESEARCH_PROTOCOL.md
