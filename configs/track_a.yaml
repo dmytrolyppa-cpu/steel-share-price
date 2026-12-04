@@ -69,4 +69,4 @@ subperiods: {"2017-2019": ["2017-01", "2019-12"], "2020-2021": ["2020-01", "2021
 
 # Set after the development run, by the rule in the prereg (lowest pooled development QLIKE
 # among HAR, EWMA and GJR-GARCH), and committed before --test is run.
-best_baseline: null
+best_baseline: HAR        # set 2026-12-04 by the rule, development trial 2 (pooled QLIKE: HAR 0.1676, GJR 0.1747, EWMA 0.2151)
