@@ -1,0 +1,70 @@
+# Track A: risk forecasting. Settings fixed by prereg/track_a.md (and its Amendments).
+# Read by scripts/features/build_track_a.py and scripts/analysis/track_a.py.
+
+producers: [NUE, STLD, CLF, MT, TKA.DE, SZG.DE, 5401.T, 5411.T, 005490.KS, 004020.KS]
+# Feature 1 for the basket: log of the mean realised variance of the four regional indices,
+# each taken from one producer's row (its own trading days).
+basket_index_rows: {idx_us_sp500: NUE, idx_eu_stoxx600: TKA.DE, idx_jp_nikkei225: 5401.T, idx_kr_kospi: 005490.KS}
+# Chinese features for the basket come from this producer's row (Seoul closes after Shanghai,
+# on nearly the same calendar).
+basket_china_row: 005490.KS
+# VIX and Baa for the basket: as of the last US trading day of the month.
+basket_asof_row: NUE
+
+periods:
+  history_start: "2015-01"
+  dev_start: "2017-01"        # first development target month (producers)
+  dev_end: "2023-12"
+  test_start: "2024-01"       # run once, only with --test
+  test_end: "2026-10"
+
+target:
+  min_days: 15                # months with fewer valid trading days are excluded
+  drawdown_threshold: -0.15   # event: peak-to-trough fall within month t+1 worse than this
+
+features:                     # fixed list, prereg section 3
+  - idx_rv        # 1 log realised volatility of the regional index, month t
+  - hrc_rv        # 2 log realised volatility of SHFE HRC, month t
+  - ore_rv        # 3 log realised volatility of DCE iron ore, month t
+  - hrc_absret    # 4 absolute SHFE HRC log return, month t
+  - log_vix       # 5 log VIX, last known value
+  - baa           # 6 Baa minus 10-year spread, last known value
+  - release       # 7 results-release flag for month t+1
+feature_min_days: 10          # a month-t realised volatility needs this many daily values
+regime_max_age_days: 10       # a VIX or Baa value older than this at the month end is missing
+
+models:
+  ewma_lambda: 0.94
+  ewma_init_days: 60
+  garch: {p: 1, o: 1, q: 1, dist: t, mean: Constant}
+  har_min_train_months: 12    # per series; the pooled producer model has 10 series
+  basket_min_train_months: 24 # basket HAR and HAR-X (prereg: basket evaluation from 2018-01)
+  default_horizon_days: 21    # GJR-GARCH horizon if the target month's trading days are unknown
+
+evaluation:
+  dm_lags: 2                  # Newey-West lags for Diebold-Mariano
+  mcs_size: 0.10              # 90% model confidence set
+  mcs_reps: 2000
+  mcs_block: 3
+  bh_q: 0.10
+  seed: 20261204
+
+drawdown:
+  min_train_months: 24        # months of past out-of-sample forecasts before the logit is used
+
+economic:
+  caps: [1.0, 1.5]
+  costs_bps: [0, 10, 25]
+  primary_cost_bps: 10
+  tilt_down_factor: 0.5       # HRC tilt: exposure x 0.5 after a month in which SHFE HRC fell
+
+placebo:
+  permutations: 200
+  wrong_market: {idx_us_sp500: idx_jp_nikkei225, idx_eu_stoxx600: idx_kr_kospi,
+                 idx_jp_nikkei225: idx_us_sp500, idx_kr_kospi: idx_eu_stoxx600}
+
+subperiods: {"2017-2019": ["2017-01", "2019-12"], "2020-2021": ["2020-01", "2021-12"], "2022-2023": ["2022-01", "2023-12"]}
+
+# Set after the development run, by the rule in the prereg (lowest pooled development QLIKE
+# among HAR, EWMA and GJR-GARCH), and committed before --test is run.
+best_baseline: null

@@ -244,6 +244,15 @@ Outputs in `data/processed/stage3/` (git-ignored): `monthly_features.csv`, `feat
 - **No look-ahead:** a row of month t enters training only once months t+1..t+h are over (the script asserts this); clipping and standardisation use the training window only; hyperparameters are chosen inside the training window; the holdout months are not computed unless `--holdout` is given.
 - **Benchmark:** SHFE HRC's 1-month return alone (pooled OLS). Its forecast is the same for every producer, so it has no cross-sectional ranking and no long/short portfolio.
 
+## Track A: risk forecasting (monthly volatility)
+```bash
+python3 scripts/features/build_panel.py           # first, if the panel is stale
+python3 scripts/features/build_track_a.py         # monthly targets and features (seconds)
+python3 scripts/analysis/track_a.py               # development, 2017-01 to 2023-12
+python3 scripts/analysis/track_a.py --test        # once, after best_baseline is set in configs/track_a.yaml
+```
+Design: `prereg/track_a.md` (with Amendments). Settings: `configs/track_a.yaml`. Needs `arch` (`requirements-analysis.txt`). Outputs in `data/processed/track_a/` (git-ignored): `monthly.csv`, `daily_returns.csv`, `features_quality.md`, and per run (`dev` or `test`) `forecasts_`, `losses_`, `drawdown_`, `economic_` and `summary_<run>.md`, plus `placebo_dev.csv` and `errors.txt`.
+
 ## Known gaps
 - **Coking coal and freight have no free daily benchmark**, so they use stand-ins (fetched by `fetch_inputs.py`):
   - `coking_coal_dce`: Dalian coking coal futures, main contract, from Sina Finance (unofficial endpoint, the one the akshare package reads), in CNY. The main contract switches on liquidity, so `build_panel.py` finds roll jumps by size alone and lists each one in `panel_quality.md` with the open-interest change that day (`coking_coal_dce_oi`). Check that list after a fetch: a real contract switch shows a large open-interest change.

@@ -6,3 +6,4 @@ statsmodels>=0.15
 linearmodels>=7.1
 scikit-learn>=1.9      # Stage 3
 lightgbm>=4.7          # Stage 3
+arch>=9.0              # Track A (GJR-GARCH, model confidence set)

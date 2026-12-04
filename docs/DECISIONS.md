@@ -3,6 +3,7 @@
 Dated log of the decisions that shaped the research, newest first. One line each; the reasoning is in the findings or the PR. Add a line whenever the user decides something that changes a design, a rule or the data.
 
 ## 2026-12-04: new program
+- CI: the `tests` job (pytest and ruff) is now a required check on `main` (ruleset `Protect_main`), next to `check_data`; CI runs Python 3.12 (#29). Reason: `tests` had failed unnoticed since #27 because only `check_data` was required.
 - Track A pre-registration (`prereg/track_a.md`): primary test pooled across the ten producers (Diebold-Mariano on the monthly mean QLIKE, HAR-X vs the best baseline from development); the basket and each producer are secondary (Benjamini-Hochberg). Reason: the producers behave like about 2.2 independent series, and one series cannot detect a realistic gain in 34 test months.
 - Track A drawdown event: a fall worse than -15% from peak to trough within the month, on adjusted daily closes.
 - Track A volatility target: the expanding median of the basket's realised volatility; caps 1.0x and 1.5x.
