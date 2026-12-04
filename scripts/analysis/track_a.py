@@ -131,7 +131,7 @@ def har_walk(tab, targets, feats, series, min_months, pooled):
             continue
         f = ols_forecast(train, test, xcols, dummies)
         res.append(pd.DataFrame({"ticker": test.ticker.values, "target_m": T, "f": f}))
-    return pd.concat(res, ignore_index=True) if res else pd.DataFrame(columns=["ticker", "target_m", "f"])
+    return pd.concat(res, ignore_index=True) if res else None
 
 
 # --------------------------------------------------------------------------- EWMA / GJR
@@ -190,19 +190,17 @@ def all_forecasts(tab, daily, mon, cfg, targets, errors, feats=None, target_col=
     mm = cfg["models"]
     out = {}
     if only is None or "HAR" in only:
-        out["HAR"] = pd.concat(
-            [
-                har_walk(tab, targets, [], prods, mm["har_min_train_months"], True),
-                har_walk(tab, targets, [], [BASKET], mm["basket_min_train_months"], False),
-            ]
-        )
+        parts = [
+            har_walk(tab, targets, [], prods, mm["har_min_train_months"], True),
+            har_walk(tab, targets, [], [BASKET], mm["basket_min_train_months"], False),
+        ]
+        out["HAR"] = pd.concat([x for x in parts if x is not None], ignore_index=True)
     if only is None or "HARX" in only:
-        out["HARX"] = pd.concat(
-            [
-                har_walk(tab, targets, feats, prods, mm["har_min_train_months"], True),
-                har_walk(tab, targets, feats, [BASKET], mm["basket_min_train_months"], False),
-            ]
-        )
+        parts = [
+            har_walk(tab, targets, feats, prods, mm["har_min_train_months"], True),
+            har_walk(tab, targets, feats, [BASKET], mm["basket_min_train_months"], False),
+        ]
+        out["HARX"] = pd.concat([x for x in parts if x is not None], ignore_index=True)
     if only is None or "EWMA" in only:
         out["EWMA"] = ewma_forecasts(daily, mon, targets, cfg)
     if only is None or "GJR" in only:
@@ -402,6 +400,7 @@ def run(test: bool):
     ev_targets = [T for T in targets if ev_lo <= T <= ev_hi]
     w = w_all[w_all.target_m.isin(ev_targets)]
     cw = common(w, MODELS)
+    cw = cw[~((cw.ticker == BASKET) & (cw.target_m < pd.Period(per["basket_eval_start"], "M")))]
     L = losses(cw, MODELS)
     L.assign(target_m=L.target_m.astype(str)).to_csv(OUT / f"losses_{run_name}.csv", index=False)
 
@@ -519,6 +518,7 @@ def run(test: bool):
     try:
         dd = drawdown_eval(w_all, best, cfg, targets, errors)
         dd = dd[dd.target_m.isin(ev_targets)].dropna(subset=["p_HIST", f"p_{best}", "p_HARX"])
+        dd = dd[~((dd.ticker == BASKET) & (dd.target_m < pd.Period(per["basket_drawdown_start"], "M")))]
         dd.assign(target_m=dd.target_m.astype(str)).to_csv(OUT / f"drawdown_{run_name}.csv", index=False)
         S["dd"] = drawdown_summary(dd, best, cfg)
     except Exception:  # noqa: BLE001
@@ -527,6 +527,7 @@ def run(test: bool):
     # ---- economic
     try:
         ev_w = w_all[w_all.target_m.isin(ev_targets)]
+        ev_w = ev_w[ev_w.target_m >= pd.Period(per["basket_eval_start"], "M")]
         per_m, summ = economic(ev_w, mon, best, cfg)
         per_m.to_csv(OUT / f"economic_{run_name}_monthly.csv", index=False)
         summ.to_csv(OUT / f"economic_{run_name}.csv", index=False)
@@ -602,7 +603,7 @@ def placebos(tab, cfg, targets, ev_targets, L, best, ps, errors):
             .loc[list(zip(f.ticker, f.target_m, strict=True)), "y_var"]
             .values
         )
-        q = pd.Series(qlike(y, f.f.values), index=f.target_m.values)
+        q = pd.Series(qlike(y, f.f.values), index=f.target_m.to_numpy())
         return q.groupby(level=0).mean().mean(), len(f)
 
     def harx(t2, fl):

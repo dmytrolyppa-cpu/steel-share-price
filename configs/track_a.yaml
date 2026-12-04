@@ -15,6 +15,8 @@ periods:
   history_start: "2015-01"
   dev_start: "2017-01"        # first development target month (producers)
   dev_end: "2023-12"
+  basket_eval_start: "2018-01"      # basket HAR/HARX comparisons and the economic test (prereg)
+  basket_drawdown_start: "2020-01"  # basket drawdown logit (Amendment 6)
   test_start: "2024-01"       # run once, only with --test
   test_end: "2026-10"
 
