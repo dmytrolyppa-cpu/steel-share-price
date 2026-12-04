@@ -1,0 +1,2315 @@
+# Results release calendar for the seven producers without EDGAR 8-K release dates
+# (CLF, NUE and STLD use SEC 8-K Item 2.02 filing dates; see scripts/fetch/fetch_fundamentals.py).
+#
+# Used by Track A, feature 7 (prereg/track_a.md): a producer is flagged for month t+1 if it released
+# results for the same fiscal quarter one year earlier in that calendar month. Only past release dates
+# are used, so the flag is known before month t+1 starts.
+#
+# Compiled 2026-12-04 by hand (with Claude) from company and regulator sources; every date has a source.
+# Coverage: every quarterly and annual results release dated 2014-01-01 to 2026-12-04.
+#
+# Fields per release:
+#   period        calendar quarter in which the reported period ends (2013Q4 = period ending 2013-12-31).
+#                 Use it to match "the same fiscal quarter one year earlier" (period minus 4 quarters).
+#   period_end    last day of that period.
+#   fiscal        the company's own label (fiscal year conventions differ: thyssenkrupp Oct-Sep,
+#                 Nippon Steel and JFE Apr-Mar).
+#   release_date  date the company published that period's results (local date at the company).
+#                 For Salzgitter: the scheduled results release.
+#   first_disclosure_date / first_disclosure_source (Salzgitter only): an earlier ad-hoc release with
+#                 preliminary figures or a forecast change based on that period's results.
+#   source        document or page that shows the date.
+#   note          how the date was read from the source.
+#
+# Checks run on 2026-12-04: no duplicates; periods consecutive for each producer; no weekend dates;
+# release 15-86 days after period end; nothing after 2026-12-04.
+#
+# Known gaps: JFE Q3 FY2013 (period 2013Q4, released in early 2014) not found in any reachable source;
+# it only affects warm-up months before the 2017 development period.
+# Time of day is not recorded (a release after the local close moves the market on the next trading day).
+
+compiled: '2026-12-04'
+coverage_start: '2014-01-01'
+coverage_end: '2026-12-04'
+producers:
+  MT:
+    name: ArcelorMittal
+    fiscal_year_end: Dec
+    release_type: Quarterly results press release, filed with the SEC on Form 6-K; date from the press release dateline. Recent releases are timed 07:00 CET.
+    n_releases: 52
+    releases:
+    - period: 2013Q4
+      period_end: '2013-12-31'
+      fiscal: Q4 / FY2013
+      release_date: '2014-02-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342314000053/arcelor6kex992_0207.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: Q1 2014
+      release_date: '2014-05-09'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342314000296/arcelor6ex991_0509.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: Q2 2014
+      release_date: '2014-08-01'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342314000446/arcelor6ex992_0801.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: Q3 2014
+      release_date: '2014-11-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342314000582/arcelor6kex991_1107.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: Q4 / FY2014
+      release_date: '2015-02-13'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342315000137/arcelor6kex992_0213.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: Q1 2015
+      release_date: '2015-05-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342315000298/arcelor6kex991_0507.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: Q2 2015
+      release_date: '2015-07-31'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342315000470/arcelor6kex991_0731.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: Q3 2015
+      release_date: '2015-11-06'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342315000625/arcelor6kex991_1106.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: Q4 / FY2015
+      release_date: '2016-02-05'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342316000790/arcelor6kex993_0205.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: Q1 2016
+      release_date: '2016-05-06'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342316001008/arcelor6kex991_0506.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: Q2 2016
+      release_date: '2016-07-29'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342316001178/arcelor6kex991_0729.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: Q3 2016
+      release_date: '2016-11-08'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342316001342/arcelor6kex991_1108.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: Q4 / FY2016
+      release_date: '2017-02-10'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342317000060/arcelor6kex991_0210.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: Q1 2017
+      release_date: '2017-05-12'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342317000362/arcelor6kex991_0519.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: Q2 2017
+      release_date: '2017-07-27'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342317000476/arcelor6kex991_0727.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: Q3 2017
+      release_date: '2017-11-10'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342317000643/arcelor6kex991_1113.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: Q4 / FY2017
+      release_date: '2018-01-31'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342318000053/arcelor6k_0131ex991.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: Q1 2018
+      release_date: '2018-05-11'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342318000255/arcelor6kex991_0511.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: Q2 2018
+      release_date: '2018-08-01'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342318000413/arcelor6kex991_0801.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: Q3 2018
+      release_date: '2018-11-01'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342318000577/arcelor6kex991_1101.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: Q4 / FY2018
+      release_date: '2019-02-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342319000060/arcelor6kex992_0207.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: Q1 2019
+      release_date: '2019-05-09'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342319000215/arcelor6kex991_0509.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: Q2 2019
+      release_date: '2019-08-01'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036119013980/ex99_1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: Q3 2019
+      release_date: '2019-11-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000090342319000334/arcelor6k_1107ex991.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: Q4 / FY2019
+      release_date: '2020-02-06'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036120002473/ex99_1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: Q1 2020
+      release_date: '2020-05-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036120010988/ex99_1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: Q2 2020
+      release_date: '2020-07-30'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036120017085/brhc10013923_ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: Q3 2020
+      release_date: '2020-11-05'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036120024619/brhc10016653_ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: Q4 / FY2020
+      release_date: '2021-02-11'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036121004272/brhc10020138_ex99-2.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: Q1 2021
+      release_date: '2021-05-06'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036121016164/brhc10024217_ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: Q2 2021
+      release_date: '2021-07-29'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036121026087/brhc10027379_ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: Q3 2021
+      release_date: '2021-11-11'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036121037636/brhc10030743_ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: Q4 / FY2021
+      release_date: '2022-02-10'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036122004502/brhc10033771_ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: Q1 2022
+      release_date: '2022-05-05'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000114036122017833/brhc10037249_ex99-2.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: Q2 2022
+      release_date: '2022-07-28'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000138713122008090/ex99-2.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: Q3 2022
+      release_date: '2022-11-10'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000138713122011265/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: Q4 / FY2022
+      release_date: '2023-02-09'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000183988223003439/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: Q1 2023
+      release_date: '2023-05-04'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000138713123006049/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: Q2 2023
+      release_date: '2023-07-27'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000138713123008838/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: Q3 2023
+      release_date: '2023-11-09'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000183988223030249/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: Q4 / FY2023
+      release_date: '2024-02-08'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000199937124001709/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: Q1 2024
+      release_date: '2024-05-02'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000199937124005600/ex99-2.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: Q2 2024
+      release_date: '2024-08-01'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000199937124009416/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: Q3 2024
+      release_date: '2024-11-07'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000199937124014357/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: Q4 / FY2024
+      release_date: '2025-02-06'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000183988225007702/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: Q1 2025
+      release_date: '2025-04-30'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000199937125005072/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: Q2 2025
+      release_date: '2025-07-31'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000199937125010355/ex99-1.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: Q3 2025
+      release_date: '2025-11-06'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000124342925000089/a3q25earningsrelease.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: Q4 / FY2025
+      release_date: '2026-02-05'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000124342926000011/a4q25earningsrelease.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: Q1 2026
+      release_date: '2026-04-30'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000124342926000036/a1q26earningsrelease.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: Q2 2026
+      release_date: '2026-07-30'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000124342926000072/a2q26earningsrelease.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+    - period: 2026Q3
+      period_end: '2026-09-30'
+      fiscal: Q3 2026
+      release_date: '2026-11-05'
+      source: https://www.sec.gov/Archives/edgar/data/1243429/000124342926000103/a3q26earningsrelease.htm
+      note: SEC 6-K exhibit; date from the press release dateline
+  TKA.DE:
+    name: thyssenkrupp
+    fiscal_year_end: Sep (fiscal year Oct-Sep)
+    release_type: Interim report or annual report with press release. FY2025/26 annual results are scheduled for 2026-12-08 and are not included (after the compilation date).
+    n_releases: 51
+    releases:
+    - period: 2013Q4
+      period_end: '2013-12-31'
+      fiscal: FY2013/14 Q1
+      release_date: '2014-02-14'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2013-2014/thyssenkrupp_2013_2014_q1.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: FY2013/14 H1
+      release_date: '2014-05-13'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2013-2014/thyssenkrupp_2013_2014_q2.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: FY2013/14 9M
+      release_date: '2014-08-14'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2013-2014/thyssenkrupp_2013_2014_q3.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: FY2013/14 full year
+      release_date: '2014-11-20'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/publikationen/geschaeftsberichte/deutsch/dokumente/thyssenkrupp_2013_2014_gb.pdf
+      note: Annual report states 'Dieser Geschäftsbericht ist am 20. November 2014 erschienen'
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: FY2014/15 Q1
+      release_date: '2015-02-13'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2014-2015/thyssenkrupp_2014_2015_q1.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: FY2014/15 H1
+      release_date: '2015-05-12'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2014-2015/thyssenkrupp_2014_2015_q2.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: FY2014/15 9M
+      release_date: '2015-08-13'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2014-2015/thyssenkrupp_2014_2015_q3.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: FY2014/15 full year
+      release_date: '2015-11-19'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/archiv/finanzberichte-en/2014-2015/bpk/thyssenkrupp_annual_press_conference_2014_2015_charts.pdf
+      note: Annual press conference charts dated November 19, 2015
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: FY2015/16 Q1
+      release_date: '2016-02-12'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/ac57d92b-c46f-4e60-baea-140364bcf29e/thyssenkrupp_2015_2016_q1.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: FY2015/16 H1
+      release_date: '2016-05-10'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/f7d4db78-f1ba-4198-a7e0-82decf14f915/thyssenkrupp_2015_2016_h1_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: FY2015/16 9M
+      release_date: '2016-08-11'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/2fa5f823-f42a-463d-895a-5fa0c8a5750f/thyssenkrupp_2015-2016_9m_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: FY2015/16 full year
+      release_date: '2016-11-24'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/update-24.11.2016/de/archiv/thyssenkrupp_gb_de_2015_2016.pdf
+      note: Annual report in the IR update folder of 24.11.2016; date announced in the H1 and 9M 2015/16 reports' calendars
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: FY2016/17 Q1
+      release_date: '2017-02-09'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/3126ab51-6b0b-4612-88aa-86a104ec2928/thyssenkrupp_q1_2016_2017_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: FY2016/17 H1
+      release_date: '2017-05-12'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/3bd0bbd7-50db-4476-906b-f9d80a09192f/thyssenkrupp-interim-report-1st-half-20162017_web.pdf
+      note: Report states 'This interim report was published on <date>' (planned 9 May)
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: FY2016/17 9M
+      release_date: '2017-08-10'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/6d5a47c9-051d-4d1a-831a-1ba4011d50e3/tk-interim-report-9-months-20162017-web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: FY2016/17 full year
+      release_date: '2017-11-23'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/update-23.11.2017/de/jahresabschluss-tk-ag.pdf
+      note: IR update folder of 23.11.2017; Dow Jones Newswires report of results dated November 23, 2017
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: FY2017/18 Q1
+      release_date: '2018-02-14'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/e3d2972c-438f-41fe-b758-ea1ed1861a4a/neu-thyssenkrupp-zwischenbericht-q1-2017-18_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: FY2017/18 H1
+      release_date: '2018-05-15'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/088ae6e8-d43f-40e4-bfcf-88c00b5d5c99/thyssenkrupp-1st-half-report-2017_2018_web_en.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: FY2017/18 9M
+      release_date: '2018-08-09'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/0bafe72d-6d5f-40d8-a19a-e9dc4461a145/thyssenkrupp_2017-2018_9m_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: FY2017/18 full year
+      release_date: '2018-11-21'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/update-21.11.2018/%C3%A4nderungen-21.11.2018/einzelabschluss_tkag_2017_2018_en_web.pdf
+      note: IR update folder of 21.11.2018; date announced in the 2017/18 reports' calendars
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: FY2018/19 Q1
+      release_date: '2019-02-12'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/e049881a-8ae8-47b8-be59-a7e4e57723fe/thyssenkrupp_interim_report_q1_2018_19_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: FY2018/19 H1
+      release_date: '2019-05-14'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/af885533-b05f-461b-bdbf-81682fe07afb/thyssenkrupp-h1-2018_2019_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: FY2018/19 9M
+      release_date: '2019-08-08'
+      source: https://ucpcdn.thyssenkrupp.com/_legacy/UCPthyssenkruppAG/assets.files/media/investoren/berichterstattung-publikationen/update-08.09.2019/en/20190808_thyssenkrupp-pressrelease-q3.pdf
+      note: Press release dated August 8, 2019
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: FY2018/19 full year
+      release_date: '2019-11-21'
+      source: https://www.marketscreener.com/quote/stock/THYSSENKRUPP-AG-436698/news/thyssenkrupp-AG-Preliminary-announcement-of-the-publication-of-financial-reports-according-to-Artic-29447439/
+      note: 'DGAP pre-announcement: date of disclosure November 21, 2019; results reported Thursday 21 Nov 2019 (AFP/PTI)'
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: FY2019/20 Q1
+      release_date: '2020-02-13'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/8e3384dc-4de6-4064-97b6-a222fc398d2f/thyssenkrupp_q1_2019_2020_en_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: FY2019/20 H1
+      release_date: '2020-05-12'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/en/investors/reporting-and-publications/link-Interim_Report_1st_half_2019_2020_2.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: FY2019/20 9M
+      release_date: '2020-08-13'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCP5thyssenkruppAG/en/investors/reporting-and-publications/link-thyssenkrupp_9M_2019_2020_EN_web.pdf
+      note: Report states 'This interim report was published on <date>'
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: FY2019/20 full year
+      release_date: '2020-11-19'
+      source: https://ucpcdn.thyssenkrupp.com/_binary/UCPthyssenkruppNachhaltigkeit/en/investors/reporting-and-publications/link-Press-release-fiscal-year-2019-2020.pdf
+      note: Press release dated November 19, 2020
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: FY2020/21 Q1
+      release_date: '2021-02-10'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: FY2020/21 H1
+      release_date: '2021-05-11'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: FY2020/21 9M
+      release_date: '2021-08-11'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: FY2020/21 full year
+      release_date: '2021-11-18'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: FY2021/22 Q1
+      release_date: '2022-02-10'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: FY2021/22 H1
+      release_date: '2022-05-11'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: FY2021/22 9M
+      release_date: '2022-08-11'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: FY2021/22 full year
+      release_date: '2022-11-17'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: FY2022/23 Q1
+      release_date: '2023-02-14'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: FY2022/23 H1
+      release_date: '2023-05-11'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: FY2022/23 9M
+      release_date: '2023-08-10'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: FY2022/23 full year
+      release_date: '2023-11-22'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: FY2023/24 Q1
+      release_date: '2024-02-14'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: FY2023/24 H1
+      release_date: '2024-05-15'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: FY2023/24 9M
+      release_date: '2024-08-14'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: FY2023/24 full year
+      release_date: '2024-11-19'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: FY2024/25 Q1
+      release_date: '2025-02-13'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: FY2024/25 H1
+      release_date: '2025-05-15'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: FY2024/25 9M
+      release_date: '2025-08-14'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: FY2024/25 full year
+      release_date: '2025-12-09'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: FY2025/26 Q1
+      release_date: '2026-02-12'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: FY2025/26 H1
+      release_date: '2026-05-12'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: FY2025/26 9M
+      release_date: '2026-08-13'
+      source: https://www.thyssenkrupp.com/en/newsroom/press-releases
+      note: thyssenkrupp press release (newsroom), dated results release
+  SZG.DE:
+    name: Salzgitter
+    fiscal_year_end: Dec
+    release_type: Scheduled results press release (key data for FY2013-FY2018, annual results from FY2019). Salzgitter often publishes preliminary figures earlier by ad-hoc release (first_disclosure_date).
+    n_releases: 52
+    releases:
+    - period: 2013Q4
+      period_end: '2013-12-31'
+      fiscal: FY2013
+      release_date: '2014-02-28'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/key-data-for-the-financial-year-2013-3073.html
+      note: Salzgitter press release (newsroom archive). Key data press release; annual report presented 2014-03-28
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: Q1 2014
+      release_date: '2014-05-15'
+      first_disclosure_date: '2014-05-08'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2014/Ad_hoc_08_05_2014_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2014-3249.html
+      note: Salzgitter press release (newsroom archive). Ad-hoc with Q1 result before the report
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: H1 2014
+      release_date: '2014-08-13'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2014-3412.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: 9M 2014
+      release_date: '2014-11-13'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2014-3649.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: FY2014
+      release_date: '2015-02-27'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/key-data-for-the-financial-year-2014-3734.html
+      note: Salzgitter press release (newsroom archive). Key data press release; annual report presented 2015-03-27
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: Q1 2015
+      release_date: '2015-05-13'
+      first_disclosure_date: '2015-04-29'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2015/SZAG_Adhoc_29.04.2015_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2015-3885.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: H1 2015
+      release_date: '2015-08-13'
+      first_disclosure_date: '2015-07-28'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2015/SZAG_Adhoc_28.07.2015_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2015-4860.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: 9M 2015
+      release_date: '2015-11-12'
+      first_disclosure_date: '2015-11-05'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2015/szag_ad_hoc_15_11_05_en.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/9-months-2015-5359.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: FY2015
+      release_date: '2016-02-26'
+      first_disclosure_date: '2016-01-27'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2016/SZAG_Adhoc_27012016_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/key-data-for-the-financial-year-2015-5755.html
+      note: Salzgitter press release (newsroom archive). Annual report presented 2016-03-18
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: Q1 2016
+      release_date: '2016-05-13'
+      first_disclosure_date: '2016-04-25'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2016/SZAG_Adhoc_25_04_2016_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2016-5830.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: H1 2016
+      release_date: '2016-08-10'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2016-10275.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: 9M 2016
+      release_date: '2016-11-10'
+      first_disclosure_date: '2016-11-03'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2016/szag_adhoc_2016_11_03_en.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2016-10743.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: FY2016
+      release_date: '2017-02-28'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/key-data-for-the-financial-year-2016-11303.html
+      note: Salzgitter press release (newsroom archive). Annual report presented 2017-03-24
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: Q1 2017
+      release_date: '2017-05-15'
+      first_disclosure_date: '2017-05-02'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2017/Salzgitter_AG_insider_information_according_to_Article_17_MAR.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2017-11834.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: H1 2017
+      release_date: '2017-08-10'
+      first_disclosure_date: '2017-07-27'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2017/27072017_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_en.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2017-12105.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: 9M 2017
+      release_date: '2017-11-14'
+      first_disclosure_date: '2017-11-08'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2017/20171108-SalzgitterAG-Insiderinformation-gemaess-Artikel-17-MAR-en.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2017-12357.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: FY2017
+      release_date: '2018-02-28'
+      first_disclosure_date: '2018-01-30'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2018/20180130-SalzgitterAG-Insiderinformation-gemaess-Artikel-17-MAR-en.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/key-data-for-the-financial-year-2017-12543.html
+      note: Salzgitter press release (newsroom archive). Annual report presented 2018-03-16
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: Q1 2018
+      release_date: '2018-05-15'
+      first_disclosure_date: '2018-04-26'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2018/20180426_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2018-12779.html
+      note: 'Salzgitter press release (newsroom archive). Ad-hoc: forecast raised after strong start to the year'
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: H1 2018
+      release_date: '2018-08-13'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2018-12975.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: 9M 2018
+      release_date: '2018-11-14'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2018-13067.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: FY2018
+      release_date: '2019-02-27'
+      first_disclosure_date: '2019-02-05'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2019/Salzgitter_AG_Insiderinformation_gema__ss_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/key-data-for-the-financial-year-2018-13199.html
+      note: Salzgitter press release (newsroom archive). Annual report presented 2019-03-22
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: Q1 2019
+      release_date: '2019-05-15'
+      first_disclosure_date: '2019-04-29'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2019/20190429_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2019-13399.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: H1 2019
+      release_date: '2019-08-12'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2019-13486.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: 9M 2019
+      release_date: '2019-11-13'
+      first_disclosure_date: '2019-11-06'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2019/20191106_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2019-13656.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: FY2019
+      release_date: '2020-03-16'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2019-13828.html
+      note: Salzgitter press release (newsroom archive). No key-data release this year; results with the annual report
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: Q1 2020
+      release_date: '2020-05-13'
+      first_disclosure_date: '2020-04-24'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2020/20200424_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2020-13889.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: H1 2020
+      release_date: '2020-08-12'
+      first_disclosure_date: '2020-07-22'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2020/20200722_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2020-14338.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: 9M 2020
+      release_date: '2020-11-13'
+      first_disclosure_date: '2020-11-03'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2020/20201103_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2020-14526.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: FY2020
+      release_date: '2021-03-15'
+      first_disclosure_date: '2021-01-21'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2021/20210121_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2020-14852.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: Q1 2021
+      release_date: '2021-05-12'
+      first_disclosure_date: '2021-04-23'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2021/20210423_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2021-15030.html
+      note: 'Salzgitter press release (newsroom archive). Ad-hoc: forecast raised after encouraging start to the year'
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: H1 2021
+      release_date: '2021-08-11'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2021-15199.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: 9M 2021
+      release_date: '2021-11-12'
+      first_disclosure_date: '2021-10-29'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2021/20211028_Salzgitter_AG_Insiderinformation_gema__ss_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2021-18983.html
+      note: Salzgitter press release (newsroom archive). Ad-hoc dated 28.10.2021, published 29.10.2021 06:50
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: FY2021
+      release_date: '2022-03-21'
+      first_disclosure_date: '2022-02-10'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2022/20220210_SZAG_Insiderinformation_GJ_2021_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2021-19454.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: Q1 2022
+      release_date: '2022-05-12'
+      first_disclosure_date: '2022-04-21'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2022/20220421_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_e.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2022-19645.html
+      note: 'Salzgitter press release (newsroom archive). Ad-hoc: forecast raised after strong first quarter'
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: H1 2022
+      release_date: '2022-08-11'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2022-20012.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: 9M 2022
+      release_date: '2022-11-11'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2022-20298.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: FY2022
+      release_date: '2023-03-27'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2022-20673.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: Q1 2023
+      release_date: '2023-05-10'
+      first_disclosure_date: '2023-04-24'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2023/20230424_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2023-20758.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: H1 2023
+      release_date: '2023-08-11'
+      first_disclosure_date: '2023-07-20'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2023/20230720_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_en.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2023-20960.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: 9M 2023
+      release_date: '2023-11-13'
+      first_disclosure_date: '2023-11-01'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2023/20231101_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2023-21165.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: FY2023
+      release_date: '2024-03-15'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2023-21588.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: Q1 2024
+      release_date: '2024-05-13'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2024-21746.html
+      note: Salzgitter press release (newsroom archive). Guidance ad-hoc of 2024-05-07 not counted as a results disclosure
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: H1 2024
+      release_date: '2024-08-12'
+      first_disclosure_date: '2024-07-19'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2024/20240719_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2024-22181.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: 9M 2024
+      release_date: '2024-11-11'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2024-22615.html
+      note: Salzgitter press release (newsroom archive). Guidance ad-hoc of 2024-10-22 not counted as a results disclosure
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: FY2024
+      release_date: '2025-03-21'
+      first_disclosure_date: '2025-02-11'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2025/20250211_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2024-23658.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: Q1 2025
+      release_date: '2025-05-12'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2025-23962.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: H1 2025
+      release_date: '2025-08-11'
+      first_disclosure_date: '2025-07-17'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2025/20250717_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2025-24292.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: 9M 2025
+      release_date: '2025-11-10'
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2025-24925.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: FY2025
+      release_date: '2026-03-23'
+      first_disclosure_date: '2026-02-10'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2026/20260210_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/financial-year-2025-25818.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: Q1 2026
+      release_date: '2026-05-12'
+      first_disclosure_date: '2026-04-21'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2026/20260421_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-quarter-of-2026-26320.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: H1 2026
+      release_date: '2026-08-11'
+      first_disclosure_date: '2026-07-17'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2026/20260717_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-half-of-2026-26865.html
+      note: Salzgitter press release (newsroom archive).
+    - period: 2026Q3
+      period_end: '2026-09-30'
+      fiscal: 9M 2026
+      release_date: '2026-11-12'
+      first_disclosure_date: '2026-10-28'
+      first_disclosure_source: https://www.salzgitter-ag.com/fileadmin/footage/MEDIA/presse/szag_ad_hoc/pdf/2026/20261028_Salzgitter_AG_Insiderinformation_gemaess_Artikel_17_MAR_EN.pdf
+      source: https://www.salzgitter-ag.com/en/newsroom/press-releases/details/first-nine-months-of-2026-27536.html
+      note: Salzgitter press release (newsroom archive).
+  5401.T:
+    name: Nippon Steel
+    fiscal_year_end: Mar (fiscal year Apr-Mar)
+    release_type: Kessan tanshin release date, from the company's IR results page.
+    n_releases: 52
+    releases:
+    - period: 2013Q4
+      period_end: '2013-12-31'
+      fiscal: FY2013Q3
+      release_date: '2014-01-30'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2013 第3四半期
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: FY2013 full year
+      release_date: '2014-05-09'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2013 通期
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: FY2014Q1
+      release_date: '2014-07-31'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2014 第1四半期
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: FY2014Q2
+      release_date: '2014-10-30'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2014 第2四半期
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: FY2014Q3
+      release_date: '2015-01-29'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2014 第3四半期
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: FY2014 full year
+      release_date: '2015-04-28'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2014 通期
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: FY2015Q1
+      release_date: '2015-07-29'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2015 第1四半期
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: FY2015Q2
+      release_date: '2015-10-29'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2015 第2四半期
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: FY2015Q3
+      release_date: '2016-02-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2015 第3四半期
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: FY2015 full year
+      release_date: '2016-04-28'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2015 通期
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: FY2016Q1
+      release_date: '2016-07-28'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2016 第1四半期
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: FY2016Q2
+      release_date: '2016-11-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2016 第2四半期
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: FY2016Q3
+      release_date: '2017-02-02'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2016 第3四半期
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: FY2016 full year
+      release_date: '2017-04-28'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2016 通期
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: FY2017Q1
+      release_date: '2017-07-28'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2017 第1四半期
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: FY2017Q2
+      release_date: '2017-10-27'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2017 第2四半期
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: FY2017Q3
+      release_date: '2018-02-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2017 第3四半期
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: FY2017 full year
+      release_date: '2018-04-26'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2017 通期
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: FY2018Q1
+      release_date: '2018-08-02'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2018 第1四半期
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: FY2018Q2
+      release_date: '2018-11-02'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2018 第2四半期
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: FY2018Q3
+      release_date: '2019-02-06'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2018 第3四半期
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: FY2018 full year
+      release_date: '2019-05-09'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2018 通期
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: FY2019Q1
+      release_date: '2019-08-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2019 第1四半期
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: FY2019Q2
+      release_date: '2019-11-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2019 第2四半期
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: FY2019Q3
+      release_date: '2020-02-07'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2019 第3四半期
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: FY2019 full year
+      release_date: '2020-05-08'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2019 通期
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: FY2020Q1
+      release_date: '2020-08-04'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2020 第1四半期
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: FY2020Q2
+      release_date: '2020-11-06'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2020 第2四半期
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: FY2020Q3
+      release_date: '2021-02-05'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2020 第3四半期
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: FY2020 full year
+      release_date: '2021-05-07'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2020 通期
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: FY2021Q1
+      release_date: '2021-08-03'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2021 第1四半期
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: FY2021Q2
+      release_date: '2021-11-02'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2021 第2四半期
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: FY2021Q3
+      release_date: '2022-02-03'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2021 第3四半期
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: FY2021 full year
+      release_date: '2022-05-10'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2021 通期
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: FY2022Q1
+      release_date: '2022-08-04'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2022 第1四半期
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: FY2022Q2
+      release_date: '2022-11-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2022 第2四半期
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: FY2022Q3
+      release_date: '2023-02-09'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2022 第3四半期
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: FY2022 full year
+      release_date: '2023-05-10'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2022 通期
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: FY2023Q1
+      release_date: '2023-08-04'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2023 第1四半期
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: FY2023Q2
+      release_date: '2023-11-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2023 第2四半期
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: FY2023Q3
+      release_date: '2024-02-07'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2023 第3四半期
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: FY2023 full year
+      release_date: '2024-05-09'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2023 通期
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: FY2024Q1
+      release_date: '2024-08-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2024 第1四半期
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: FY2024Q2
+      release_date: '2024-11-07'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2024 第2四半期
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: FY2024Q3
+      release_date: '2025-02-06'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2024 第3四半期
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: FY2024 full year
+      release_date: '2025-05-09'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2024 通期
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: FY2025Q1
+      release_date: '2025-08-01'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2025 第1四半期
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: FY2025Q2
+      release_date: '2025-11-05'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2025 第2四半期
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: FY2025Q3
+      release_date: '2026-02-05'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2025 第3四半期
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: FY2025 full year
+      release_date: '2026-05-13'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2025 通期
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: FY2026Q1
+      release_date: '2026-08-04'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2026 第1四半期
+    - period: 2026Q3
+      period_end: '2026-09-30'
+      fiscal: FY2026Q2
+      release_date: '2026-11-05'
+      source: https://www.nipponsteel.com/ir/library/settlement.html
+      note: Nippon Steel IR results page, 年度 2026 第2四半期
+  5411.T:
+    name: JFE Holdings
+    fiscal_year_end: Mar (fiscal year Apr-Mar)
+    release_type: 'Kessan tanshin release date. From 2016: dated entries of JFE''s IR financial news list; 2014-2015: the date printed on the tanshin itself (TDnet copy at jpx.co.jp); FY2013 full year:
+      trade press. Q3 FY2013 (released early 2014) not found.'
+    n_releases: 51
+    releases:
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: FY2013 full year
+      release_date: '2014-04-24'
+      source: https://fastmarkets.com/?p=17420
+      note: Trade press (Fastmarkets) report of the results announced Thursday 24 April 2014; primary document not found
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: FY2014Q1
+      release_date: '2014-07-30'
+      source: https://www2.jpx.co.jp/disc/54110/140120140620095435.pdf
+      note: TDnet tanshin, date printed in header (平成26年7月30日)
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: FY2014Q2
+      release_date: '2014-10-28'
+      source: https://www2.jpx.co.jp/disc/54110/140120140912044282.pdf
+      note: TDnet tanshin, date printed in header (平成26年10月28日)
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: FY2014Q3
+      release_date: '2015-01-30'
+      source: https://www2.jpx.co.jp/disc/54110/140120150109004157.pdf
+      note: TDnet tanshin, date printed in header (平成27年1月30日)
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: FY2014 full year
+      release_date: '2015-04-23'
+      source: https://www2.jpx.co.jp/disc/54110/140120150403431364.pdf
+      note: TDnet tanshin, date printed in header (平成27年4月23日)
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: FY2015Q1
+      release_date: '2015-07-30'
+      source: https://www2.jpx.co.jp/disc/54110/140120150702440821.pdf
+      note: TDnet tanshin, date printed in header (平成27年7月30日)
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: FY2015Q2
+      release_date: '2015-10-29'
+      source: https://www2.jpx.co.jp/disc/54110/140120151006410076.pdf
+      note: TDnet tanshin, date printed in header (平成27年10月29日)
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: FY2015Q3
+      release_date: '2016-01-29'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: FY2015 full year
+      release_date: '2016-04-26'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: FY2016Q1
+      release_date: '2016-07-29'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: FY2016Q2
+      release_date: '2016-10-28'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: FY2016Q3
+      release_date: '2017-01-31'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: FY2016 full year
+      release_date: '2017-04-27'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: FY2017Q1
+      release_date: '2017-08-01'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: FY2017Q2
+      release_date: '2017-11-01'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: FY2017Q3
+      release_date: '2018-02-01'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: FY2017 full year
+      release_date: '2018-04-26'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: FY2018Q1
+      release_date: '2018-07-31'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: FY2018Q2
+      release_date: '2018-10-30'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: FY2018Q3
+      release_date: '2019-02-01'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: FY2018 full year
+      release_date: '2019-05-14'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: FY2019Q1
+      release_date: '2019-08-09'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: FY2019Q2
+      release_date: '2019-11-12'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: FY2019Q3
+      release_date: '2020-02-12'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: FY2019 full year
+      release_date: '2020-05-12'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: FY2020Q1
+      release_date: '2020-08-12'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: FY2020Q2
+      release_date: '2020-11-09'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: FY2020Q3
+      release_date: '2021-02-09'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: FY2020 full year
+      release_date: '2021-05-07'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: FY2021Q1
+      release_date: '2021-08-12'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: FY2021Q2
+      release_date: '2021-11-05'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: FY2021Q3
+      release_date: '2022-02-08'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: FY2021 full year
+      release_date: '2022-05-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: FY2022Q1
+      release_date: '2022-08-03'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: FY2022Q2
+      release_date: '2022-11-04'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: FY2022Q3
+      release_date: '2023-02-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: FY2022 full year
+      release_date: '2023-05-08'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: FY2023Q1
+      release_date: '2023-08-03'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: FY2023Q2
+      release_date: '2023-11-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: FY2023Q3
+      release_date: '2024-02-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: FY2023 full year
+      release_date: '2024-05-07'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: FY2024Q1
+      release_date: '2024-08-05'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: FY2024Q2
+      release_date: '2024-11-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: FY2024Q3
+      release_date: '2025-02-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: FY2024 full year
+      release_date: '2025-05-08'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: FY2025Q1
+      release_date: '2025-08-04'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: FY2025Q2
+      release_date: '2025-11-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: FY2025Q3
+      release_date: '2026-02-05'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: FY2025 full year
+      release_date: '2026-05-08'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: FY2026Q1
+      release_date: '2026-08-05'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+    - period: 2026Q3
+      period_end: '2026-09-30'
+      fiscal: FY2026Q2
+      release_date: '2026-11-06'
+      source: https://www.jfe-holdings.co.jp/investor/info/
+      note: JFE IR financial news list (財務・株式関係ニュース), dated 決算短信 entry
+  005490.KS:
+    name: POSCO Holdings
+    fiscal_year_end: Dec
+    release_type: Earnings release presentation filed with the SEC on Form 6-K; date from the presentation cover (Korea time). The 6-K is often filed the next US day.
+    n_releases: 52
+    releases:
+    - period: 2013Q4
+      period_end: '2013-12-31'
+      fiscal: Q4 / FY2013
+      release_date: '2014-01-28'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312514023237/d665231dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: Q1 2014
+      release_date: '2014-04-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312514156046/d718321dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: Q2 2014
+      release_date: '2014-07-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312514277884/d763036dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: Q3 2014
+      release_date: '2014-10-23'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312514379578/d808274dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: Q4 / FY2014
+      release_date: '2015-02-05'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312515034562/d868184dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: Q1 2015
+      release_date: '2015-04-21'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312515140912/d912831dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: Q2 2015
+      release_date: '2015-07-15'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312515253061/d33621dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: Q3 2015
+      release_date: '2015-10-20'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312515347727/d198719dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: Q4 / FY2015
+      release_date: '2016-01-28'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312516441020/d106241dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: Q1 2016
+      release_date: '2016-04-21'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312516549048/d179383dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: Q2 2016
+      release_date: '2016-07-21'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312516652989/d201338dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: Q3 2016
+      release_date: '2016-10-26'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312516747181/d279535dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: Q4 / FY2016
+      release_date: '2017-01-25'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312517017283/d321473dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: Q1 2017
+      release_date: '2017-04-18'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312517127564/d376660dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: Q2 2017
+      release_date: '2017-07-20'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312517231598/d423653dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: Q3 2017
+      release_date: '2017-10-26'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312517320944/d481287dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: Q4 / FY2017
+      release_date: '2018-01-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312518018007/d525726dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: Q1 2018
+      release_date: '2018-04-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312518128020/d572759dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: Q2 2018
+      release_date: '2018-07-23'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312518224129/d565473dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: Q3 2018
+      release_date: '2018-10-23'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312518305848/d642437dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: Q4 / FY2018
+      release_date: '2019-01-30'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312519023075/d699478dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: Q1 2019
+      release_date: '2019-04-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312519117908/d738384dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: Q2 2019
+      release_date: '2019-07-23'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312519200499/d775170dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: Q3 2019
+      release_date: '2019-10-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312519273065/d824296dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: Q4 / FY2019
+      release_date: '2020-01-31'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312520022123/d879340dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: Q1 2020
+      release_date: '2020-04-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312520120001/d867283dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: Q2 2020
+      release_date: '2020-07-21'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312520196746/d797573dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: Q3 2020
+      release_date: '2020-10-23'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312520274803/d14115dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: Q4 / FY2020
+      release_date: '2021-01-28'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312521021537/d96673dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: Q1 2021
+      release_date: '2021-04-26'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312521132507/d149235d6ka.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: Q2 2021
+      release_date: '2021-07-22'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312521222313/d67200dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: Q3 2021
+      release_date: '2021-10-25'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312521307143/d200342dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: Q4 / FY2021
+      release_date: '2022-01-28'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312522021525/d277839dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: Q1 2022
+      release_date: '2022-04-25'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312522116477/d314691dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: Q2 2022
+      release_date: '2022-07-21'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312522199660/d346321dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: Q3 2022
+      release_date: '2022-10-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312522267118/d393885dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: Q4 / FY2022
+      release_date: '2023-01-27'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312523016788/d434901dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: Q1 2023
+      release_date: '2023-04-27'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312523120468/d490701dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: Q2 2023
+      release_date: '2023-07-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312523191777/d445455dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: Q3 2023
+      release_date: '2023-10-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312523261326/d495550dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: Q4 / FY2023
+      release_date: '2024-01-31'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312524021053/d761907d6k.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: Q1 2024
+      release_date: '2024-04-25'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312524112249/d770209dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: Q2 2024
+      release_date: '2024-07-25'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312524184978/d821758dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: Q3 2024
+      release_date: '2024-10-30'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312524247146/d886966dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: Q4 / FY2024
+      release_date: '2025-02-03'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312525019002/d849026d6k.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: Q1 2025
+      release_date: '2025-04-24'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312525092245/d799211dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: Q2 2025
+      release_date: '2025-07-31'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312525170159/d847784dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: Q3 2025
+      release_date: '2025-10-27'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312525250798/d97704dex991.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: Q4 / FY2025
+      release_date: '2026-01-29'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312526028276/d24127d6k.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: Q1 2026
+      release_date: '2026-04-30'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312526196110/d138676d6k.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: Q2 2026
+      release_date: '2026-07-30'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312526325059/d162266d6k.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+    - period: 2026Q3
+      period_end: '2026-09-30'
+      fiscal: Q3 2026
+      release_date: '2026-11-02'
+      source: https://www.sec.gov/Archives/edgar/data/889132/000119312526442812/d191175d6k.htm
+      note: SEC 6-K with the earnings-release presentation; date from its cover (Korea time)
+  004020.KS:
+    name: Hyundai Steel
+    fiscal_year_end: Dec
+    release_type: 'DART 연결재무제표기준영업(잠정)실적(공정공시): preliminary consolidated results, fair disclosure filing date (original filing, not later corrections).'
+    n_releases: 52
+    releases:
+    - period: 2013Q4
+      period_end: '2013-12-31'
+      fiscal: Q4 / FY2013
+      release_date: '2014-02-07'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20140207800315
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2014Q1
+      period_end: '2014-03-31'
+      fiscal: Q1 2014
+      release_date: '2014-04-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20140425800352
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2014Q2
+      period_end: '2014-06-30'
+      fiscal: Q2 2014
+      release_date: '2014-07-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20140725800236
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2014Q3
+      period_end: '2014-09-30'
+      fiscal: Q3 2014
+      release_date: '2014-11-05'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20141105800118
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2014Q4
+      period_end: '2014-12-31'
+      fiscal: Q4 / FY2014
+      release_date: '2015-01-29'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20150129800373
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2015Q1
+      period_end: '2015-03-31'
+      fiscal: Q1 2015
+      release_date: '2015-04-24'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20150424800079
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2015Q2
+      period_end: '2015-06-30'
+      fiscal: Q2 2015
+      release_date: '2015-07-24'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20150724800316
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2015Q3
+      period_end: '2015-09-30'
+      fiscal: Q3 2015
+      release_date: '2015-10-22'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20151022800083
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2015Q4
+      period_end: '2015-12-31'
+      fiscal: Q4 / FY2015
+      release_date: '2016-01-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160127800364
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2016Q1
+      period_end: '2016-03-31'
+      fiscal: Q1 2016
+      release_date: '2016-04-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160427800405
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2016Q2
+      period_end: '2016-06-30'
+      fiscal: Q2 2016
+      release_date: '2016-07-22'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160722800128
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2016Q3
+      period_end: '2016-09-30'
+      fiscal: Q3 2016
+      release_date: '2016-10-28'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20161028800370
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2016Q4
+      period_end: '2016-12-31'
+      fiscal: Q4 / FY2016
+      release_date: '2017-01-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20170125800207
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2017Q1
+      period_end: '2017-03-31'
+      fiscal: Q1 2017
+      release_date: '2017-04-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20170427800361
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2017Q2
+      period_end: '2017-06-30'
+      fiscal: Q2 2017
+      release_date: '2017-07-28'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20170728800276
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2017Q3
+      period_end: '2017-09-30'
+      fiscal: Q3 2017
+      release_date: '2017-10-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20171027800315
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2017Q4
+      period_end: '2017-12-31'
+      fiscal: Q4 / FY2017
+      release_date: '2018-01-26'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20180126800524
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2018Q1
+      period_end: '2018-03-31'
+      fiscal: Q1 2018
+      release_date: '2018-04-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20180427800454
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2018Q2
+      period_end: '2018-06-30'
+      fiscal: Q2 2018
+      release_date: '2018-07-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20180727800459
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2018Q3
+      period_end: '2018-09-30'
+      fiscal: Q3 2018
+      release_date: '2018-10-26'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20181026800478
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2018Q4
+      period_end: '2018-12-31'
+      fiscal: Q4 / FY2018
+      release_date: '2019-01-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20190125800223
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2019Q1
+      period_end: '2019-03-31'
+      fiscal: Q1 2019
+      release_date: '2019-04-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20190430800222
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2019Q2
+      period_end: '2019-06-30'
+      fiscal: Q2 2019
+      release_date: '2019-07-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20190730800219
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2019Q3
+      period_end: '2019-09-30'
+      fiscal: Q3 2019
+      release_date: '2019-10-29'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20191029800149
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2019Q4
+      period_end: '2019-12-31'
+      fiscal: Q4 / FY2019
+      release_date: '2020-01-29'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20200129800237
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2020Q1
+      period_end: '2020-03-31'
+      fiscal: Q1 2020
+      release_date: '2020-04-24'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20200424800288
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2020Q2
+      period_end: '2020-06-30'
+      fiscal: Q2 2020
+      release_date: '2020-07-28'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20200728800190
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2020Q3
+      period_end: '2020-09-30'
+      fiscal: Q3 2020
+      release_date: '2020-10-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20201027800200
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2020Q4
+      period_end: '2020-12-31'
+      fiscal: Q4 / FY2020
+      release_date: '2021-01-28'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20210128800239
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2021Q1
+      period_end: '2021-03-31'
+      fiscal: Q1 2021
+      release_date: '2021-04-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20210427800206
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2021Q2
+      period_end: '2021-06-30'
+      fiscal: Q2 2021
+      release_date: '2021-07-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20210727800187
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2021Q3
+      period_end: '2021-09-30'
+      fiscal: Q3 2021
+      release_date: '2021-10-28'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20211028800315
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2021Q4
+      period_end: '2021-12-31'
+      fiscal: Q4 / FY2021
+      release_date: '2022-01-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20220127800242
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2022Q1
+      period_end: '2022-03-31'
+      fiscal: Q1 2022
+      release_date: '2022-04-26'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20220426800216
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2022Q2
+      period_end: '2022-06-30'
+      fiscal: Q2 2022
+      release_date: '2022-07-26'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20220726800179
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2022Q3
+      period_end: '2022-09-30'
+      fiscal: Q3 2022
+      release_date: '2022-10-27'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20221027800363
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2022Q4
+      period_end: '2022-12-31'
+      fiscal: Q4 / FY2022
+      release_date: '2023-01-31'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230131800248
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2023Q1
+      period_end: '2023-03-31'
+      fiscal: Q1 2023
+      release_date: '2023-04-26'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230426800190
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2023Q2
+      period_end: '2023-06-30'
+      fiscal: Q2 2023
+      release_date: '2023-07-26'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230726800229
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2023Q3
+      period_end: '2023-09-30'
+      fiscal: Q3 2023
+      release_date: '2023-10-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20231025800212
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2023Q4
+      period_end: '2023-12-31'
+      fiscal: Q4 / FY2023
+      release_date: '2024-01-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240130800300
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2024Q1
+      period_end: '2024-03-31'
+      fiscal: Q1 2024
+      release_date: '2024-04-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240430800284
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2024Q2
+      period_end: '2024-06-30'
+      fiscal: Q2 2024
+      release_date: '2024-07-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240725800208
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2024Q3
+      period_end: '2024-09-30'
+      fiscal: Q3 2024
+      release_date: '2024-10-25'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241025800168
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2024Q4
+      period_end: '2024-12-31'
+      fiscal: Q4 / FY2024
+      release_date: '2025-01-22'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250122800200
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2025Q1
+      period_end: '2025-03-31'
+      fiscal: Q1 2025
+      release_date: '2025-04-24'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250424800325
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2025Q2
+      period_end: '2025-06-30'
+      fiscal: Q2 2025
+      release_date: '2025-07-24'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250724800191
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2025Q3
+      period_end: '2025-09-30'
+      fiscal: Q3 2025
+      release_date: '2025-10-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251030800329
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2025Q4
+      period_end: '2025-12-31'
+      fiscal: Q4 / FY2025
+      release_date: '2026-01-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260130800426
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2026Q1
+      period_end: '2026-03-31'
+      fiscal: Q1 2026
+      release_date: '2026-04-24'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260424800331
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2026Q2
+      period_end: '2026-06-30'
+      fiscal: Q2 2026
+      release_date: '2026-08-03'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803800489
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
+    - period: 2026Q3
+      period_end: '2026-09-30'
+      fiscal: Q3 2026
+      release_date: '2026-10-30'
+      source: https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030800538
+      note: DART 연결재무제표기준영업(잠정)실적(공정공시), preliminary consolidated results (fair disclosure); filing date
