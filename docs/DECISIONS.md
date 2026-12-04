@@ -1,0 +1,33 @@
+# Decisions
+
+Dated log of the decisions that shaped the research, newest first. One line each; the reasoning is in the findings or the PR. Add a line whenever the user decides something that changes a design, a rule or the data.
+
+## 2026-12-04: new program
+- Order: Track A (risk forecasting) first, then Track B (global metals and mining universe); Track C (options and text data) alongside.
+- Track A test period: development 2017-2023, one-off test 2024-01 to 2026-10, then forward months. Accepted although those months' prices have been seen: no risk model has been fitted to them.
+- Track B universe: all global metals and mining (steel, iron ore, copper, aluminium, zinc and nickel, precious metals, coal).
+- Survivorship: N-PORT point-in-time membership from 2019; the bias before 2019 is disclosed, not removed.
+- Paid data: one cheap paid tier allowed, but only once a hypothesis is strong enough.
+- Options and futures: data only for now; trading only after paper trading, after Tracks A and B.
+- Tracks B and C go in a separate repo, `metals-equity-research`, public for now (GitHub Pro if it becomes worthwhile). Raw files there: one CSV per ticker (or per series).
+- Main workspace: Claude Code on the laptop, with approval prompts on.
+- Daily refresh: systemd user timer instead of the scheduled Claude task.
+- Pruning: `build_features.py` and `configs/features.yaml` removed (no script read `features.csv`); `fetch_products.py` out of the refresh. Raw data is not deleted; weak inputs (power, TTF, Henry Hub, BDRY) stay in the fetch but out of new feature sets.
+- Finished stage scripts are frozen; new shared code goes in `lib/` with tests; every analysis run is logged in `experiments/trials.csv`.
+
+## 2026-12-03
+- Stage 3 holdout run once with the F3 and F2 average models (chosen by a rule stated before the holdout); both failed; the HRC lead kept its sign. Project judged at a dead end for return prediction; new research question next.
+- Stage 3 design: holdout 2025-01 onward kept untouched until the end; two tiers (all 10 producers; fundamentals on the six covered); 1-month excess return primary, 3-month secondary; linear models plus constrained trees and their average.
+- Step 3 (margins and earnings), US first: target EBITDA over trailing sales; release dates from SEC 8-K Item 2.02; inputs back-filled to 2007; CLF from its post-2020 steel business; H2 (implied next-quarter change at release) the primary returns test. MT and Japan deferred.
+- Roadmap after Stage 2: steel economics, point-in-time fundamentals, margins and earnings, risk indicators, consensus snapshots, then Stage 3 at a monthly horizon. Korea fundamentals wait for an OpenDART key.
+- Consensus: Alpha Vantage EARNINGS_ESTIMATES daily snapshots for the four US-listed tickers; Yahoo off by default (it refused scripted access; no bot-detection workarounds).
+
+## 2026-12-02
+- Oil, coking coal and freight added before moving past correlations; both coking-coal stand-ins kept (Dalian futures and Warrior Met Coal shares).
+- Scrap: Sims Ltd shares as the daily stand-in; the US scrap PPI analysed monthly.
+
+## 2026-11-30
+- Raw data append-only with `retrieved_at`; gaps handled in feature scripts, never in raw files.
+- Alpha Vantage free tier as a cross-check of recent prices (no adj_close); paid providers only after paper-trading experience.
+- `main` protected by a ruleset (PR required, `check_data` must pass); repo public so the rules are enforced.
+- Monthly publication lag 45 days as a default, to be monitored (later set per series in the panel).

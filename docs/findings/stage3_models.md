@@ -1,0 +1,22 @@
+# Stage 3 findings: monthly predictive models
+
+Moved from HANDOFF.md on 2026-12-04 without changes.
+
+Design: `docs/findings/00_program_2026-11_to_12.md` ("Stage 3 design" in the roadmap section) and `configs/stage3.yaml`.
+
+## Stage 3 development findings (2026-12-03, monthly, forecasts 2020-01 to 2024-12)
+
+- **Run.** All models including LightGBM, no errors; 600 forecasts per variant in tier "all" (10 producers x 60 months), 346 in the fundamentals tier (six producers). The feature table was reproduced exactly in Claude's workspace, and the metrics and portfolio arithmetic were recomputed independently.
+- **Primary target (excess return, 1 month): nothing beats zero.** Out-of-sample R-squared against zero is -1% to -5% for every model and feature set (best about -1%: F1 elastic net, F3 random forest; LightGBM worst at -3% to -5%). No Clark-West test survives Benjamini-Hochberg (smallest adjusted p 0.66 against zero, 0.91 against the benchmark).
+- **Raw returns (1 month): the HRC lead alone is the best forecast.** Benchmark R-squared +3.9% (Clark-West p 0.017) in tier "all" and +6.3% (p 0.008) on the six producers; some tree models reach +1% to +4% but all have a higher error than the benchmark.
+- **3 months: zero is best** (the HRC benchmark is -8% against zero).
+- **Ranking across producers is weak.** With the steel features the elastic net's monthly rank correlation is about 0.12 (t 1.3-1.5); with valuation added 0.18 (t 2.0) on six producers, one of many correlations computed, so not reliable. Valuation ratios (tier "fundamentals", F4) add nothing over F3.
+- **Portfolios (10 bps per side; equal-weight buy and hold Sharpe 0.27, drawdown -41%):** long/flat on the F3 average model Sharpe 0.74 (drawdown -9%, in the market 24% of months); long/flat on the HRC benchmark 0.54 (drawdown -7%, 12% of months); long/short top 3 vs bottom 3 on the F2 average model 0.36 (turnover 2.3 a month); most other variants are near zero or negative. These are the best of about 20 variants each, so selection inflates them.
+- **Reading.** Monthly returns of the steel producers are close to unpredictable with free data beyond the one-month Chinese HRC lead, which works as a market-timing signal (raw returns, long/flat), not as a cross-sectional one. Adding more features and flexible models makes forecasts worse, not better (LightGBM worst), as expected with about 1,400 producer-months.
+- **Holdout plan.** `final_models`: F3 avg and F2 avg on the primary target, chosen by a rule stated before the holdout (average models only; best R-squared and long/flat, best long/short), plus the baselines and the HRC benchmark. Holdout 2025-01 to 2026-10 (22 months): it can show whether signs hold or fail clearly; a Sharpe ratio over 22 months has a standard error of about 0.75, so it cannot prove an edge.
+
+## Stage 3 holdout (run once, 2026-12-03; forecasts 2025-01 to 2026-10, 22 months, 220 producer-months)
+
+- **Both chosen models failed.** Primary target (excess return, 1 month): F3 average R-squared against zero -3.7%, F2 average -4.4% (zero 0.0%, historical mean -2.2%, HRC benchmark -0.6%); their rank correlations across producers turned negative (-0.10 and -0.13); Clark-West p 0.93 and 0.94. Long/short top 3 vs bottom 3 at 10 bps: Sharpe -0.98 (F3) and -1.27 (F2), drawdowns -87% and -88% (sums of monthly returns). Long/flat: -0.26 and -0.44.
+- **The HRC lead held its sign.** On raw returns (the Stage 2b form, a fixed rule, evaluated after the run as the pre-registered benchmark; same expanding OLS as the script, which it reproduces to 1e-7 on the excess target): R-squared +2.2% against zero, Clark-West t 1.54 (p 0.06); a one-standard-deviation HRC month goes with +1.9% the next month (Stage 2b: +2.5%). Its long/flat rule at 10 bps: Sharpe 0.46, drawdown -5%, in the market 12% of months, against equal-weight buy and hold Sharpe 0.84 (+28% a year, drawdown -21%) in a rising market.
+- **Conclusion of Stage 3.** With free data, monthly returns of the ten steel producers are not predictable beyond the one-month Chinese HRC lead. The development period's portfolio results for the flexible models were selection noise, as the holdout shows. The HRC lead is a market-timing signal that lowers risk (it stays out of most months) rather than one that beat a strong buy-and-hold period. The holdout is now used; any later model needs new data to be tested on (for example months after 2026-10, or point-in-time consensus revisions once snapshots accumulate).
