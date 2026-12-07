@@ -2,6 +2,11 @@
 
 Dated log of the decisions that shaped the research, newest first. One line each; the reasoning is in the findings or the PR. Add a line whenever the user decides something that changes a design, a rule or the data.
 
+## 2026-12-07: study closed, data moved to market-data
+- No forward ledger (user): the 2027-01 forecasts for HAR-X, HAR, the HRC-tilted basket and the HRC lead are not made; the steel effects stay unconfirmed.
+- Live data, fetchers and the nightly refresh moved to the shared repository `market-data` (GitHub Actions); this repo's raw files were imported there byte for byte (except the Alpha Vantage price cross-check and the empty products file).
+- `data/raw/` here is frozen as of 2026-12-05; `refresh_daily.sh` and the `steel-refresh` timer are retired; the fetchers stay as a record.
+
 ## 2026-12-04: second program, a portfolio of strategies
 - Goal (user): find out whether free data, a laptop and AI can produce a good enough trading strategy. Task: a portfolio of independent, rules-based strategies ("sleeves") that together beat the market with acceptable risk, using free data only. Reason: Stages 0-3 and Track A found no reliable edge in predicting the ten steel producers.
 - Benchmark: a 60/40 portfolio (60% equities, 40% bonds); the exact ETFs are fixed in the pre-registration.
