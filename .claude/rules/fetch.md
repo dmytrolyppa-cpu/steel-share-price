@@ -2,11 +2,12 @@
 paths:
   - "scripts/fetch/**"
   - "scripts/validate/**"
-  - "scripts/refresh_daily.sh"
   - "configs/validation.yaml"
 ---
 
 # Fetchers, validation and the refresh
+
+**Frozen (2026-12-07):** `data/raw/` takes no new rows and the refresh is retired. These fetchers are a record of how the data was collected; their live versions are in the `market-data` repository. Do not run them here. The rules below describe how they worked.
 
 - Write raw data only through `append_rows` in `scripts/fetch/common.py`: a row is appended when its key is new or its values changed, with `retrieved_at`. Never rewrite or sort a raw file.
 - Use `http_get` from `common.py` (retries with backoff for HTTP 429, 5xx and network errors). Exit codes: 0 all fetched, 2 some failed (the rest still appended), 3 more than 30% failed.

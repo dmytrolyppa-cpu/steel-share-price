@@ -14,4 +14,4 @@ Ship the current changes through a pull request. $ARGUMENTS is an optional short
 6. `gh pr create --base main --title "<subject>" --body "<what changed, why, how it was checked>"`.
 7. `sleep 30`, then `gh pr checks --watch --fail-fast`.
 8. If the checks pass: `gh pr merge --squash --delete-branch`, then `git checkout main && git pull --ff-only`. If they fail: show the failing check's log (`gh run view --log-failed`), leave the PR open and report.
-9. Finish with `git status`: the working tree must be clean (the 23:37 refresh stops otherwise).
+9. Finish with `git status`: the working tree must be clean.

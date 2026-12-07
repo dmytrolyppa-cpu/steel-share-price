@@ -1,5 +1,7 @@
 # Steel share price data pipeline: handoff and reference
 
+> **Closed study (2026-12-07).** `data/raw/` is frozen as of 2026-12-05: it is the evidence behind Stages 0-3 and Track A. The daily refresh and its timer are retired; the live versions of these datasets, their fetchers and a nightly refresh (GitHub Actions) are in the shared repository `market-data`. The fetchers under `scripts/fetch/` are kept as a record of how the data was collected; do not run them here. No forward ledger (decision 2026-12-07).
+
 As of 2026-12-04.
 
 The pipeline fetches free market data for ten steel producers and their inputs, stores it append-only in the GitHub repo, and refreshes it on weekdays through a pull request. Stages 0-3 are finished: monthly and weekly returns are close to unpredictable with free data, and only the one-month Chinese HRC lead held out of sample. The new program (Track A here, Tracks B and C in `metals-equity-research`) is described in `docs/STATUS.md`.

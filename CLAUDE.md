@@ -1,6 +1,6 @@
 # steel-share-price: instructions for Claude
 
-Research on whether free data can forecast the shares of ten steel producers (NUE, STLD, CLF, MT, thyssenkrupp, Salzgitter, Nippon Steel, JFE, POSCO, Hyundai Steel), 2015 onward. An append-only data pipeline refreshes daily. Stages 0-3 and Track A (risk forecasting) are finished (`docs/findings/`). This repo now keeps the steel study and its forward ledger; the second program (a portfolio of strategies on free data) lives in a new repo (see `docs/STATUS.md`).
+Research on whether free data can forecast the shares of ten steel producers (NUE, STLD, CLF, MT, thyssenkrupp, Salzgitter, Nippon Steel, JFE, POSCO, Hyundai Steel), 2015 onward. Stages 0-3 and Track A (risk forecasting) are finished (`docs/findings/`), and the study is closed (2026-12-07): `data/raw/` is frozen as of 2026-12-05, there is no forward ledger, and the live data, fetchers and nightly refresh are in the shared repository `market-data`. Later research lives in `free-data-strategies` (see `docs/STATUS.md`).
 
 @docs/STATUS.md
 @docs/RESEARCH_PROTOCOL.md
@@ -14,17 +14,17 @@ Research on whether free data can forecast the shares of ten steel producers (NU
 
 ## Hard rules
 1. **Keys** live in `.env` (git-ignored). Never read, print, log or paste keys or URLs that contain keys. Scripts load keys through `scripts/fetch/common.py`.
-2. **Raw data is append-only.** Only fetch scripts write `data/raw/` (`append_rows` in `common.py`). Never edit, reorder, fill or delete raw rows. A row wrong at the source goes into `configs/validation.yaml` with a reason.
+2. **Raw data is frozen.** Never edit, reorder, fill, delete or add raw rows; `tests/test_repo_rules.py` rejects rows retrieved after 2026-12-05. The fetchers in `scripts/fetch/` are a record only; new data comes from `market-data` (`pip install -e ~/market-data`, read through `mdata`).
 3. **`main` is protected.** Every change goes on a branch with a pull request (`/ship-pr`). Wait 30 seconds (`sleep 30`) before `gh pr checks --watch`. Never force-push.
-4. **Never end a session with uncommitted changes.** The 23:37 refresh (systemd timer) stops on a dirty working tree.
+4. **Never end a session with uncommitted changes.**
 5. **Point in time.** A feature dated t uses only data known at t (`__ret_known` columns, publication lags in `configs/panel.yaml`, filing dates, acceptance times). Walk forward only; never shuffle time.
-6. **Holdouts are run once.** Used: Stage 3 returns 2025-01 to 2026-10; Track A volatility 2024-01 to 2026-10 (run 2026-12-04). New effects are tested on forward months (ledger).
+6. **Holdouts are run once.** Used: Stage 3 returns 2025-01 to 2026-10; Track A volatility 2024-01 to 2026-10 (run 2026-12-04). No forward ledger (decision 2026-12-07).
 7. **Finished stages are frozen.** Do not refactor `scripts/analysis/stage*.py`, `margins_earnings.py` or `consensus_tests.py`. New shared code goes in `lib/` with tests.
 8. **Log every analysis run** with `lib.trials.log_trial` (appends to `experiments/trials.csv`).
 
 ## Layout
 - `data/raw/` append-only sources (prices, inputs, factors, fundamentals, consensus); `data/processed/` rebuilt, git-ignored; `data/MANIFEST.md` generated
-- `scripts/fetch/` one fetcher per source; `scripts/validate/` checks; `scripts/features/` panels (`build_panel.py`, `build_monthly_features.py`, `build_fundamentals.py`); `scripts/analysis/` one script per stage; `scripts/systemd/` refresh timer
+- `scripts/fetch/` one fetcher per source; `scripts/validate/` checks; `scripts/features/` panels (`build_panel.py`, `build_monthly_features.py`, `build_fundamentals.py`); `scripts/analysis/` one script per stage
 - `configs/` settings per script (`panel.yaml` is the main one for alignment and lags)
 - `lib/` shared helpers (`stats.py`, `data.py`, `trials.py`); `tests/` pytest
 - `docs/` status, decisions, protocol, findings; `prereg/` pre-registrations; `experiments/trials.csv` trial log
@@ -36,12 +36,10 @@ source .venv/bin/activate
 pytest -q && ruff check lib tests                 # tests and lint (CI job "tests")
 python3 scripts/validate/check_data.py            # data checks (CI job "check_data")
 python3 scripts/features/build_panel.py           # rebuild the daily and weekly panels
-bash scripts/refresh_daily.sh                     # the daily refresh (normally the timer runs it)
-journalctl --user -u steel-refresh.service --since today   # last refresh output
 ```
 Analysis packages: `requirements-analysis.txt` (statsmodels, linearmodels, scikit-learn, lightgbm); Track A adds `arch`.
 
 ## Environment notes
 - Laptop: Linux, Python virtual environment in `.venv`; CI uses Python 3.12, the same as the laptop (scipy 1.18 needs 3.12).
-- The GitHub CLI `gh` is logged in with the `repo` and `workflow` scopes; the refresh needs it.
+- The GitHub CLI `gh` is logged in with the `repo` and `workflow` scopes.
 - Yahoo, Sina and Alpha Vantage are unofficial or rate-limited: Alpha Vantage's free key allows 25 requests a day (consensus uses 4, the price cross-check 4).

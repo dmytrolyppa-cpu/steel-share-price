@@ -1,8 +1,10 @@
 # Steel Share Price Prediction
 
+> **Closed study (2026-12-07).** `data/raw/` is frozen as of 2026-12-05: it is the evidence behind Stages 0-3 and Track A. The daily refresh and its timer are retired; the live versions of these datasets, their fetchers and a nightly refresh (GitHub Actions) are in the shared repository `market-data`. The fetchers under `scripts/fetch/` are kept as a record of how the data was collected; do not run them here. No forward ledger (decision 2026-12-07).
+
 Predicts share prices of steel producers.
 
-Status (2026-12-04): the data pipeline runs daily through a pull request (systemd timer, weekdays 23:37). Stages 0-3 are finished: monthly and weekly returns of the ten producers are close to unpredictable with free data; only the one-month Chinese HRC lead held out of sample (`docs/findings/`). The new program is risk forecasting here (Track A) and a global metals and mining universe with options and text data in the sister repo `metals-equity-research` (Tracks B and C). Current state and next step: `docs/STATUS.md`. Decisions: `docs/DECISIONS.md`. Reference (files, sources, known gaps, change log): `HANDOFF.md`. Instructions for Claude Code: `CLAUDE.md`.
+Status (2026-12-07): closed study; see the note above. Stages 0-3 are finished: monthly and weekly returns of the ten producers are close to unpredictable with free data; only the one-month Chinese HRC lead held out of sample (`docs/findings/`). The new program is risk forecasting here (Track A) and a global metals and mining universe with options and text data in the sister repo `metals-equity-research` (Tracks B and C). Current state and next step: `docs/STATUS.md`. Decisions: `docs/DECISIONS.md`. Reference (files, sources, known gaps, change log): `HANDOFF.md`. Instructions for Claude Code: `CLAUDE.md`.
 
 ## Project structure
 - `data/raw/`: source data, append-only. Each row carries a `retrieved_at` time.
